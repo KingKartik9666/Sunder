@@ -1,7 +1,7 @@
 {% include 'window_chrome.html' %}
 <script src="/static/chrome.js" defer></script>
 <header class="studio-header" aria-label="Workspace navigation">
-  <a class="brand" href="/" aria-label="NetSec home">NetSec<span class="brand-period" aria-hidden="true">.</span></a>
+  <a class="brand" href="/" aria-label="Sunder home">Sunder<span class="brand-period" aria-hidden="true">.</span></a>
   <nav class="studio-nav" aria-label="Main navigation">
     <a class="nav-link{% if not workspace_mode %} active{% endif %}" href="/"{% if not workspace_mode %} aria-current="page"{% endif %}>Home</a>
     <a class="nav-link{% if workspace_mode == 'live' %} active{% endif %}" href="/live"{% if workspace_mode == 'live' %} aria-current="page"{% endif %}>Live screening</a>

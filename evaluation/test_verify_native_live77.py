@@ -114,7 +114,7 @@ def test_shipped_label_and_note_are_the_owner_decisions_verbatim():
 
 def test_evidence_says_the_rust_loader_is_covered_by_cargo_not_by_this_phase():
     coverage = live77_bundle()["rust_loader_coverage"]
-    assert "cargo test -p netsec-runtime live::models" in coverage and "not executed by this phase" in coverage
+    assert "cargo test -p sunder-runtime live::models" in coverage and "not executed by this phase" in coverage
 
 
 def test_live77_only_run_needs_no_release_executable(tmp_path, monkeypatch):
@@ -123,7 +123,7 @@ def test_live77_only_run_needs_no_release_executable(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["verify_native_app.py", "--phases", "live77", "--binary", str(tmp_path / "absent.exe"), "--output", str(tmp_path / "out")])
     assert app.main() == 0
     report = json.loads((tmp_path / "out/report.json").read_text(encoding="utf-8"))
-    assert not (tmp_path / "out/bin/netsec-runtime.exe").exists() and report["passed"]
+    assert not (tmp_path / "out/bin/sunder-runtime.exe").exists() and report["passed"]
     assert [c["name"] for c in report["checks"]] == ["live77 bundle SHA, classes and merge load against the Rust pins (offline; no capture)"]
 
 
@@ -134,7 +134,7 @@ def test_live77_phase_runs_offline_without_starting_the_runtime(tmp_path, monkey
     def refuse(*_, **__):
         raise AssertionError("the live77 phase must not start the native runtime")
     monkeypatch.setattr(app, "NativeRuntime", refuse)
-    binary = tmp_path / "netsec-runtime.exe"
+    binary = tmp_path / "sunder-runtime.exe"
     binary.write_bytes(b"stand-in; never executed")
     monkeypatch.setattr("sys.argv", ["verify_native_app.py", "--phases", "live77", "--binary", str(binary), "--output", str(tmp_path / "out")])
     assert app.main() == 0

@@ -35,7 +35,7 @@
 - Acceptance: actual Electron sample; margins/probabilities <=1e-5 and SHAP <=1e-4 versus Python, identical class/top-three and reconstruction; NaN routes, wrong hash, unsupported format, disabled feature, bad token, timeout, native failure and cancellation. Failed explanation preserves prediction when its contract permits.
 - Commands/evidence: locked Rust fmt/clippy/tests/architecture tests, five demos/full Python evaluation, sealed fixtures, same-input parity, Electron screenshots and owned-tree shutdown tests. Independent reviewer checks the integrated slice, not their own implementation.
 - Constraints: offline CPU credential-free, explicit resource budgets/queue limits, narrow worker protocol and no renderer Node access.
-- Rollback: `NETSEC_BACKEND=python|rust`, Python default initially; backend choice recorded. Failure never silently executes the other backend.
+- Rollback: `SUNDER_BACKEND=python|rust`, Python default initially; backend choice recorded. Failure never silently executes the other backend.
 - Handoff: exact source snapshot/build hash, contract version, executed cases/differences, supported formats, retained runtimes and next CSV/report dependency.
 
 ## Approval reconciliation

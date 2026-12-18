@@ -1,6 +1,6 @@
-# NetSec delivery task ledger
+# Sunder delivery task ledger
 
-Scope date: 20 October 2026. Authority: `docs/NETSEC_PRODUCTION_DELIVERY_MASTER_PROMPT.md` and the matching owner-supplied execution request. Current work is Stage 0 and release-channel feasibility, before large implementation. No release, installation replacement, model promotion or research work is authorized here.
+Scope date: 20 October 2026. Authority: `docs/SUNDER_PRODUCTION_DELIVERY_MASTER_PROMPT.md` and the matching owner-supplied execution request. Current work is Stage 0 and release-channel feasibility, before large implementation. No release, installation replacement, model promotion or research work is authorized here.
 
 | Task | Owner | State | Output / acceptance |
 | --- | --- | --- | --- |

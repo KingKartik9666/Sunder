@@ -24,7 +24,7 @@ flowchart TD
   Server --> Reports[Deterministic reports and explicit JSON/CSV export]
 ```
 
-There is no integrated Rust backend, React renderer or TypeScript toolchain. `rust/spikes/*` contains four standalone packages. Electron still starts Python or the existing frozen executable (`main.cjs:54`); no `NETSEC_BACKEND` selector exists. Python research/demo tools are separate and remain outside modernization.
+There is no integrated Rust backend, React renderer or TypeScript toolchain. `rust/spikes/*` contains four standalone packages. Electron still starts Python or the existing frozen executable (`main.cjs:54`); no `SUNDER_BACKEND` selector exists. Python research/demo tools are separate and remain outside modernization.
 
 ## Entry points and user flows
 

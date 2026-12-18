@@ -218,7 +218,7 @@ def generate_http_goldens(output_dir: Path, detector) -> dict:
             content_type = "application/json"
         elif upload is not None:
             filename, payload = upload
-            boundary = "NETSEC-SYNTHETIC-GOLDEN-BOUNDARY"
+            boundary = "SUNDER-SYNTHETIC-GOLDEN-BOUNDARY"
             body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n'
                     "Content-Type: text/csv\r\n\r\n").encode() + payload + f"\r\n--{boundary}--\r\n".encode()
             content_type = f"multipart/form-data; boundary={boundary}"
@@ -265,8 +265,8 @@ def generate_http_goldens(output_dir: Path, detector) -> dict:
                            ("exit_foreign", "/exit?return=https://outside.example"),
                            ("exit_traversal", "/exit?return=//outside.example")]:
             record(name, "GET", path, 200)
-        record("static_asset", "GET", "/static/netsec.svg", 200)
-        record("static_auth", "GET", "/static/netsec.svg", 403, authenticated=False)
+        record("static_asset", "GET", "/static/sunder.svg", 200)
+        record("static_auth", "GET", "/static/sunder.svg", 403, authenticated=False)
         record("status", "GET", "/api/status", 200)
         record("status_head", "HEAD", "/api/status", 200)
         record("analyze_options", "OPTIONS", "/api/analyze", 200)

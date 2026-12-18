@@ -1,6 +1,6 @@
 # Four-model extension design
 
-The user requests an incremental, working extension of NetSec with exactly four
+The user requests an incremental, working extension of Sunder with exactly four
 model families, retained original architectures, fresh training on the same
 CIC-IIoT-2025 dataset, and failures contained to the affected capability.
 The attached execution specification authorizes incremental implementation.

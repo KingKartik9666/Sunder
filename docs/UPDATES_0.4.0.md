@@ -1,4 +1,4 @@
-# A few changes in NetSec 0.4.0
+# A few changes in Sunder 0.4.0
 
 I’ve kept the current look and spent this update improving the app underneath it.
 

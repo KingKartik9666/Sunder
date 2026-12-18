@@ -1,7 +1,7 @@
 """Plan step 5: the native Rust live77 row equals the Python reference on the shared fixtures.
 
 Native checks skip explicitly until the replay example is built with
-CARGO_TARGET_DIR=artifacts/app_v0_6_20261102/cargo-target (cargo build -p netsec-runtime --example feature_replay).
+CARGO_TARGET_DIR=artifacts/app_v0_6_20261102/cargo-target (cargo build -p sunder-runtime --example feature_replay).
 No capture, model execution or dataset partition is involved.
 """
 import json

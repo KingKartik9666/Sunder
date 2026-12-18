@@ -10,14 +10,14 @@ use std::{collections::BTreeMap,fs,path::{Path,PathBuf}};
 use serde::{Deserialize,Serialize};
 use serde_json::Value;
 use tensor::{checked_bytes,local_path,Tensors,MAX_BLOB};
-use netsec_xgboost_spike::Booster;
+use sunder_xgboost_spike::Booster;
 
 #[derive(Debug,thiserror::Error)]
 pub enum ModelError {
     #[error("{0}")] Invalid(String),
     #[error("Model artifact I/O: {0}")] Io(#[from]std::io::Error),
     #[error("Model manifest JSON: {0}")] Json(#[from]serde_json::Error),
-    #[error("Native XGBoost: {0}")] Xgboost(#[from]netsec_xgboost_spike::Error),
+    #[error("Native XGBoost: {0}")] Xgboost(#[from]sunder_xgboost_spike::Error),
 }
 pub(crate) fn invalid(message:impl Into<String>)->ModelError{ModelError::Invalid(message.into())}
 

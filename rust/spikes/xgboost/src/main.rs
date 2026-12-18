@@ -1,6 +1,6 @@
 //! Offline spike CLI: --checkpoint PATH [--sha256 HASH] --rows JSON.
 use anyhow::{anyhow, Context, Result};
-use netsec_xgboost_spike::Booster;
+use sunder_xgboost_spike::Booster;
 use serde_json::Value;
 use std::{env, fs, path::PathBuf};
 

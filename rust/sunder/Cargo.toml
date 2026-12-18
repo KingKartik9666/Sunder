@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.7.1"
+edition = "2021"
+publish = false
+
+[profile.release]
+panic = "unwind"
+
+# epaint and egui-wgpu 0.38.0 with small performance patches (see vendor/*/SUNDER_PATCH.md).
+[patch.crates-io]
+epaint = { path = "vendor/epaint" }
+egui-wgpu = { path = "vendor/egui-wgpu" }
+

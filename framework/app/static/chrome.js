@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const desktop = window.netsecDesktop;
+  const desktop = window.sunderDesktop;
   const screen = document.getElementById("lifecycle-screen");
   const title = document.getElementById("lifecycle-title");
   const description = document.getElementById("lifecycle-description");
@@ -15,7 +15,7 @@
   const copy = {
     loading: ["01 / INITIALIZING", "Bringing things into focus.", "Connecting to your local analysis service. Monitoring and language generation start only when you request them."],
     error: ["02 / CONNECTION PAUSED", "A pause in the signal.", "The local analysis service is unavailable. Try again when it is ready. No substitute prediction was returned."],
-    exit: ["03 / END SESSION", "Close this workspace?", desktop ? "Export anything you want to keep before leaving. Closing NetSec stops local monitoring and closes the analysis runtime." : "Export anything you want to keep before leaving. End this workspace and stop its monitoring session."],
+    exit: ["03 / END SESSION", "Close this workspace?", desktop ? "Export anything you want to keep before leaving. Closing Sunder stops local monitoring and closes the analysis runtime." : "Export anything you want to keep before leaving. End this workspace and stop its monitoring session."],
     closing: ["03 / CLOSING", "Wrapping up.", desktop ? "Stopping monitoring and closing the local analysis runtime." : "Stopping this workspace’s monitoring session."],
     ended: ["03 / SESSION ENDED", "All wrapped up.", "Monitoring has stopped. You can close this tab or return to home when you’re ready."]
   };
@@ -29,14 +29,14 @@
     document.getElementById("lifecycle-code").textContent = content[0];
     title.textContent = content[1];
     description.textContent = current === "error" && document.body.dataset.errorCode === "404"
-      ? "This page could not be found. Head home to choose a NetSec workspace." : content[2];
+      ? "This page could not be found. Head home to choose a Sunder workspace." : content[2];
     document.getElementById("lifecycle-detail").textContent = currentDetail;
     details.hidden = current !== "error" || !currentDetail;
     if (details.hidden) details.open = false;
     const missing = document.body.dataset.errorCode === "404";
     primary.hidden = !["error", "exit"].includes(current) || (current === "error" && missing);
     primary.disabled = false;
-    primary.textContent = current === "exit" ? (desktop ? "Exit NetSec ↗" : "End workspace ↗") : "Try again ↗";
+    primary.textContent = current === "exit" ? (desktop ? "Exit Sunder ↗" : "End workspace ↗") : "Try again ↗";
     cancel.hidden = current !== "exit";
     cancel.disabled = false;
     home.hidden = current === "exit" || current === "closing";
@@ -134,7 +134,7 @@
       if (document.body.dataset.lifecycleState === "exit" && !state.exitRequested) requestExit();
     }).catch(error => setState("error", error.message));
   }
-  window.netsecUI = Object.freeze({setState, requestExit});
+  window.sunderUI = Object.freeze({setState, requestExit});
   render();
   if (current === "exit") {current = null; enterExit();}
 })();

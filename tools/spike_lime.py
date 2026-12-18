@@ -213,7 +213,7 @@ def main() -> int:
         cargo = portable / "cargo/bin/cargo.exe"
     else:
         cargo = shutil.which("cargo")
-    binary = args.binary.resolve() if args.binary else out / "target/release" / ("netsec-lime-spike.exe" if os.name == "nt" else "netsec-lime-spike")
+    binary = args.binary.resolve() if args.binary else out / "target/release" / ("sunder-lime-spike.exe" if os.name == "nt" else "sunder-lime-spike")
     if not args.binary:
         if not cargo:
             raise RuntimeError("Rust toolchain unavailable; no Python substitute is allowed")

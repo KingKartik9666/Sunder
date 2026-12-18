@@ -54,11 +54,11 @@ def verify(runtime, evidence):
     revision = context['revision']
 
     def verified_reply(reply, name):
-        # Every sentence is labelled; template sentences are the cited NetSec points, and the text is the shown sentences joined.
+        # Every sentence is labelled; template sentences are the cited Sunder points, and the text is the shown sentences joined.
         sentences = reply['sentences']
         cited = {c['id']: c for c in reply['citations']}
         check('verified local reply: ' + name, reply['status'] == 'completed' and bool(sentences)
-              and labelled_ok(sentences)  # model/template, plus the one fixed NetSec footer last (owner redesign 3 Nov)
+              and labelled_ok(sentences)  # model/template, plus the one fixed Sunder footer last (owner redesign 3 Nov)
               and reply['text'] == ' '.join(s['text'] for s in sentences)
               and all(c == points[i] for i, c in cited.items())
               and {s['text'] for s in sentences if s['source'] == 'template'} <= {c['text'] for c in cited.values()}
@@ -140,8 +140,8 @@ def verify(runtime, evidence):
 def browser_verify(runtime, evidence, context_id):
     # Streamed answers: each verified sentence is a .chat-sentence with a .chat-badge (Model or Template); a finished reply adds .chat-reply-meta.
     from playwright.sync_api import sync_playwright, expect
-    # 3 Nov: one sr-only badge per same-source run ("Model:"), plus the fixed footer labelled "NetSec text:".
-    badges = re.compile(r'^(Model|NetSec text|NetSec template[^:]*|Template \(model output failed verification\)|Template \(model unavailable\)):?$')
+    # 3 Nov: one sr-only badge per same-source run ("Model:"), plus the fixed footer labelled "Sunder text:".
+    badges = re.compile(r'^(Model|Sunder text|Sunder template[^:]*|Template \(model output failed verification\)|Template \(model unavailable\)):?$')
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='msedge', headless=True)
         # Reduced motion settles scroll reveals and text reveals immediately, so evidence screenshots show final layouts.

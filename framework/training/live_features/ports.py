@@ -7,7 +7,7 @@ from framework.training.live_study.protocol import ROOT, read, digest, relative,
 from .selection import remove_redundant
 
 CLEAN = ROOT / 'dataset/experiments/datasense_verified_clean_20261014_v2/model'
-VOCABULARY = ROOT / 'rust/netsec/crates/runtime/src/live/port_features.json'
+VOCABULARY = ROOT / 'rust/sunder/crates/runtime/src/live/port_features.json'
 
 
 def join_port_features(study):

@@ -32,7 +32,7 @@
   "artifacts/app_v0_6_20261102/live77_integration_plan.json": "4df3f555c3a67d08ea2437c33ecef8ab897766631f1a5e1b3b0b90b13423997b",
   "artifacts/app_v0_6_20261102/live77_convention_checks.json": "884e1fc06f2bc74deb30f952b244b9deaf74db70785b6015072f9c29ff7fdb85",
   "experiment/check_live77_conventions.py": "80c50b3b62bf342a5723e1c4dc590701cc575e3bd333bd549c03de204b09897e",
-  "experiment/build_live77_contract.py": "0d8ebea1964712bee800826d91c64ae505834e24837e6e69867547cfab3c8e60",
+  "experiment/build_live77_contract.py": "78dbb60c33f239cd9f35715494136cb0f0d227af6629d97b784d5cb9de348c08",
   "artifacts/training/upgrades2_live_20261101_v1/live_output_rules.json": {
    "file_sha256": "1c0d63dc24ef5aa4092116f4df88583d2c5a363363327a6d22bcc1aa6813942f",
    "value_sha256": "b29e6a19fb6e1dad478358ea92cedd850746467ef72d37b3454ca734de2c4e46",

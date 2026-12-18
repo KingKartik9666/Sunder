@@ -1,12 +1,12 @@
-# Release build of the native Windows app (crates/desktop -> NetSec.exe).
+# Release build of the native Windows app (crates/desktop -> Sunder.exe).
 #
-# This workflow ONLY builds NetSec.exe and uploads it, with its SHA-256, as a workflow artifact that expires.
+# This workflow ONLY builds Sunder.exe and uploads it, with its SHA-256, as a workflow artifact that expires.
 # It does not create, draft or publish a GitHub release. Publishing stays a manual, reviewed step.
 #
-# NetSec.exe alone is not a working installation: the exported models, the live77 bundle and the sealed
+# Sunder.exe alone is not a working installation: the exported models, the live77 bundle and the sealed
 # runtime_assets.json are local-only (not in Git) and are staged by tools/stage_native_app.py on the build PC.
 # For the same reason the installer is built there too: tools/build_native_desktop.py --installer packs the staged
-# app into NetSec-<version>-x64.zip.001... and builds NetSec-Setup-<version>.exe, which downloads and checks those
+# app into Sunder-<version>-x64.zip.001... and builds Sunder-Setup-<version>.exe, which downloads and checks those
 # parts (docs/superpowers/specs/2026-12-17-setup-bootstrapper-design.md).
 name: Release build
 
@@ -24,20 +24,20 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Must match rust/netsec/rust-toolchain.toml (the local toolchain: rustc 1.99.0, MSVC host).
+  # Must match rust/sunder/rust-toolchain.toml (the local toolchain: rustc 1.99.0, MSVC host).
   RUST_TOOLCHAIN: 1.99.0-x86_64-pc-windows-msvc
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
 
 jobs:
   build:
-    name: Build NetSec.exe (release)
+    name: Build Sunder.exe (release)
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
       run:
         shell: bash
-        working-directory: rust/netsec
+        working-directory: rust/sunder
     steps:
       # Keep line endings exactly as committed (the default runner config converts to CRLF).
       - name: Keep committed line endings
@@ -53,24 +53,24 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust/netsec -> target
+          workspaces: rust/sunder -> target
           shared-key: release
 
       - name: Build
-        run: cargo build --locked --release -p netsec-desktop
+        run: cargo build --locked --release -p sunder-desktop
 
       - name: Checksum
         run: |
           mkdir -p ../../dist
-          cp "${CARGO_TARGET_DIR:-target}/release/NetSec.exe" ../../dist/NetSec.exe
-          cd ../../dist && sha256sum NetSec.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+          cp "${CARGO_TARGET_DIR:-target}/release/Sunder.exe" ../../dist/Sunder.exe
+          cd ../../dist && sha256sum Sunder.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Upload workflow artifact (not a GitHub release)
         uses: actions/upload-artifact@v4
         with:
-          name: NetSec-${{ github.ref_name }}-windows-x64
+          name: Sunder-${{ github.ref_name }}-windows-x64
           path: |
-            dist/NetSec.exe
+            dist/Sunder.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30

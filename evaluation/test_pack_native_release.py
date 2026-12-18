@@ -12,7 +12,7 @@ spec.loader.exec_module(pack)
 
 
 def package(root: Path) -> Path:
-    files = {"bin/NetSec.exe": b"exe" * 400, "artifacts/llm/model.json": b"{}", "artifacts/llm/m.gguf": b"weights",
+    files = {"bin/Sunder.exe": b"exe" * 400, "artifacts/llm/model.json": b"{}", "artifacts/llm/m.gguf": b"weights",
              "licenses/x.txt": b"licence text " * 50}
     records = []
     for name, data in files.items():
@@ -27,7 +27,7 @@ def test_payload_parts_join_into_a_zip_without_the_model(tmp_path):
     pkg = package(tmp_path / "pkg")
     out = tmp_path / "out"
     payload = pack.make_payload(pkg, out, "0.7.0", part_bytes=700)
-    assert payload["tag"] == "v0.7.0-windows" and payload["repository"] == "KingKartik9666/NetSec"
+    assert payload["tag"] == "v0.7.0-windows" and payload["repository"] == "KingKartik9666/Sunder"
     assert len(payload["parts"]) >= 2 and not (out / payload["archive"]["name"]).exists()
     joined = b"".join((out / p["name"]).read_bytes() for p in payload["parts"])
     assert len(joined) == payload["archive"]["bytes"]
@@ -40,8 +40,8 @@ def test_payload_parts_join_into_a_zip_without_the_model(tmp_path):
         names = archive.namelist()
         assert names == sorted(names)
         assert "artifacts/llm/m.gguf" not in names, "the language model is a separate download"
-        assert {"bin/NetSec.exe", "runtime_assets.json", "licenses/x.txt"} <= set(names)
-        assert archive.read("bin/NetSec.exe") == b"exe" * 400
+        assert {"bin/Sunder.exe", "runtime_assets.json", "licenses/x.txt"} <= set(names)
+        assert archive.read("bin/Sunder.exe") == b"exe" * 400
     assert payload["files"] == len(names)
     assert payload["unpacked_bytes"] == sum((pkg / n).stat().st_size for n in names)
     assert json.loads((out / "payload.json").read_text(encoding="utf-8")) == payload
@@ -58,12 +58,12 @@ def test_finish_writes_sums_and_rejects_changed_parts(tmp_path):
     pkg = package(tmp_path / "pkg")
     out = tmp_path / "out"
     payload = pack.make_payload(pkg, out, "0.7.0", part_bytes=700)
-    setup = tmp_path / "NetSec-Setup.exe"
+    setup = tmp_path / "Sunder-Setup.exe"
     setup.write_bytes(b"MZ setup")
     raw = pack.finish(out, "0.7.0", setup).read_bytes()
     assert b"\r" not in raw, "SHA256SUMS must use LF so `sha256sum -c` works on every platform"
     sums = raw.decode("utf-8").splitlines()
-    assert sums[0] == f"{hashlib.sha256(b'MZ setup').hexdigest()}  NetSec-Setup-0.7.0.exe"
+    assert sums[0] == f"{hashlib.sha256(b'MZ setup').hexdigest()}  Sunder-Setup-0.7.0.exe"
     assert len(sums) == 1 + len(payload["parts"])
     (out / payload["parts"][0]["name"]).write_bytes(b"changed")
     try:

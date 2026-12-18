@@ -23,9 +23,9 @@
   - Carry on. The controller runs the deferred steps once the hold is lifted.
 - **Shared GPU** (owner, 1 Nov 2026: "continue alongside model training and testing"). The hold is lifted while TabM-NE training runs on the same 6 GB GPU.
   - **Before starting a real `llama-server` on the GPU, read free memory** with `nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader`.
-  - **Use the GPU only if at least 3600 MiB is free.** Otherwise run the step on CPU with `NETSEC_LLM_DEVICE=cpu`. Never risk an out-of-memory error in the training job.
+  - **Use the GPU only if at least 3600 MiB is free.** Otherwise run the step on CPU with `SUNDER_LLM_DEVICE=cpu`. Never risk an out-of-memory error in the training job.
   - **Keep the model loaded only as long as needed.** Stop each real server when its step ends.
-  - **The owner's UI window holds the runtime binary** (added 1 Nov 2026). It runs `rust/netsec/target/release/netsec-runtime.exe` (launcher python pid 3596, runtime pid 18544, port 8617). Windows locks that file while it runs.
+  - **The owner's UI window holds the runtime binary** (added 1 Nov 2026). It runs `rust/sunder/target/release/sunder-runtime.exe` (launcher python pid 3596, runtime pid 18544, port 8617). Windows locks that file while it runs.
     - Never stop, kill or restart it.
     - `cargo test` is unaffected, because it builds hashed test executables.
     - If a step needs to rebuild or overwrite that binary (`cargo build --release` for staging or `verify_native_app`) and fails with "Access is denied" or "being used by another process", mark the step `DEFERRED (UI_RUNTIME_LOCK)` with its command and continue. The controller arranges with session imdai-project-a1 to close the window first.
@@ -78,8 +78,8 @@
 ### Task 1: Evidence packet and attack lexicon
 
 **Files:**
-- Create: `rust/netsec/crates/runtime/src/language/packet.rs`
-- Modify: `rust/netsec/crates/runtime/src/language.rs`. Add `pub mod packet;`.
+- Create: `rust/sunder/crates/runtime/src/language/packet.rs`
+- Modify: `rust/sunder/crates/runtime/src/language.rs`. Add `pub mod packet;`.
 
 **Interfaces:**
 - Produces:
@@ -105,7 +105,7 @@
   - `packet_keeps_top_five_by_magnitude`: 7 features in → 5 out, ordered by `|contribution|`.
   - `packet_without_xai_has_no_features`: `features.is_empty()`; `numbers()` contains only the confidence.
   - `lexicon_maps_class_to_hedgeable_terms`: `lexicon(&["ddos_icmp-flood".into(), "recon_port-scan".into()])`. Check that `by_class["ddos_icmp-flood"]` contains `"icmp flood"` and `"denial of service"` but not `"port scan"`, and that `all` contains `"slowloris"`.
-- [ ] **Step 2: Run them.** `cargo test -p netsec-runtime --release packet` (cargo is at `C:\Users\HP OMEN 16\.cargo\bin\cargo.exe`). Expected: FAIL to compile.
+- [ ] **Step 2: Run them.** `cargo test -p sunder-runtime --release packet` (cargo is at `C:\Users\HP OMEN 16\.cargo\bin\cargo.exe`). Expected: FAIL to compile.
 - [ ] **Step 3: Implement** the Interfaces above.
 - [ ] **Step 4: Run them.** Expected: PASS.
 - [ ] **Step 5: Record changed files.**
@@ -113,7 +113,7 @@
 ### Task 2: Sentence verifier
 
 **Files:**
-- Create: `rust/netsec/crates/runtime/src/language/verify.rs`
+- Create: `rust/sunder/crates/runtime/src/language/verify.rs`
 
 **Interfaces:**
 - Consumes: `Packet`, `Lexicon` (Task 1).
@@ -142,7 +142,7 @@
   - `foreign_attack_names_are_rejected`: "consistent with an ICMP flood" passes; "this is Slowloris" fails with `attack`; "this is an ICMP flood" fails because it has no hedge.
   - `banned_and_injection_patterns_are_rejected`: "Block 10.0.0.5", "definitely an attack", "<|im_start|>" and a 61-word sentence all fail.
   - `split_keeps_decimals_and_tail`: `"Rate was 0.42. Next is"` splits into `["Rate was 0.42."]` with tail `"Next is"`.
-- [ ] **Step 2: Run them.** `cargo test -p netsec-runtime --release verify`. Expected: FAIL.
+- [ ] **Step 2: Run them.** `cargo test -p sunder-runtime --release verify`. Expected: FAIL.
 - [ ] **Step 3: Implement** the Interfaces above.
 - [ ] **Step 4: Run them.** Expected: PASS.
 - [ ] **Step 5: Record changed files.**
@@ -150,9 +150,9 @@
 ### Task 3: llama-server lifecycle and streaming client
 
 **Files:**
-- Create: `rust/netsec/crates/runtime/src/language/server.rs`
-- Modify: `rust/netsec/crates/runtime/src/application.rs`. Add `pub llm: crate::language::server::LlamaServer`, construct it in `load`, and call `llm.stop()` wherever shutdown is handled.
-- Modify: `tools/stage_native_app.py` and `rust/netsec/crates/runtime/src/assets.rs`. This file list was added on 1 Nov 2026. It carries out the ledger ruling "Task 2: Ruling: FIX, assigned to T3", which introduces a "background" asset class so the 2.5 GB GGUF and the CUDA files are not hashed at startup. Implement every term of that ruling and its three tests:
+- Create: `rust/sunder/crates/runtime/src/language/server.rs`
+- Modify: `rust/sunder/crates/runtime/src/application.rs`. Add `pub llm: crate::language::server::LlamaServer`, construct it in `load`, and call `llm.stop()` wherever shutdown is handled.
+- Modify: `tools/stage_native_app.py` and `rust/sunder/crates/runtime/src/assets.rs`. This file list was added on 1 Nov 2026. It carries out the ledger ruling "Task 2: Ruling: FIX, assigned to T3", which introduces a "background" asset class so the 2.5 GB GGUF and the CUDA files are not hashed at startup. Implement every term of that ruling and its three tests:
   - `verify_does_not_hash_background_entries`
   - `verify_rejects_background_outside_llm_paths`
   - `no_spawn_before_or_after_failed_background_hash`
@@ -188,18 +188,18 @@
   - `gpu_start_failure_falls_back_to_cpu`: the GPU launch exits with 1 and the CPU fake is healthy, so `stream` returns `Device::Cpu`.
   - `deadline_and_cancel_abort_stream`: setting `cancel` mid-stream gives `Err` containing `cancelled`.
   - `rejects_non_loopback_host`: `Launch` with host `0.0.0.0` returns `Err`.
-- [ ] **Step 2: Run them.** `cargo test -p netsec-runtime --release server`. Expected: FAIL.
+- [ ] **Step 2: Run them.** `cargo test -p sunder-runtime --release server`. Expected: FAIL.
 - [ ] **Step 3: Implement** the Interfaces above.
 - [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Run a manual GPU check.** Add a test `real_server_answers_once`, marked `#[ignore]`, that starts the real model and streams "Say OK". Run it with `cargo test -p netsec-runtime --release real_server -- --ignored`.
+- [ ] **Step 5: Run a manual GPU check.** Add a test `real_server_answers_once`, marked `#[ignore]`, that starts the real model and streams "Say OK". Run it with `cargo test -p sunder-runtime --release real_server -- --ignored`.
   - Expected: it passes, prints `Device::Gpu` and finishes in under 10 s including load.
 - [ ] **Step 6: Record changed files.**
 
 ### Task 4: Explain orchestrator (prompt, gate, verify-or-fallback)
 
 **Files:**
-- Create: `rust/netsec/crates/runtime/src/language/explain.rs`
-- Modify: `rust/netsec/crates/runtime/src/language.rs`.
+- Create: `rust/sunder/crates/runtime/src/language/explain.rs`
+- Modify: `rust/sunder/crates/runtime/src/language.rs`.
   - `answer` and `generate_evidence` call `explain::run` with `app.llm`.
   - Delete `selection.rs` and its `mod`.
   - `status()` adds `"device"` from `app.llm.device()` and `"mode": "verified_generation"`.
@@ -225,7 +225,7 @@
 - **System prompt (exact copy):**
 
 ```text
-You are NetSec's XAI-to-English explainer. You are tasked with turning one machine-learning result and its XAI scores into plain English for a non-technical administrator.
+You are Sunder's XAI-to-English explainer. You are tasked with turning one machine-learning result and its XAI scores into plain English for a non-technical administrator.
 Your job: explain why the ML model chose this ONE class out of its {class_count} possible network-traffic classes, using ONLY the EVIDENCE block.
 Cover, in this order: what the model predicted and how confident it was; which listed features pushed it toward this class and which pushed against it, in everyday words; which runner-up classes it considered less likely; and that a person should verify the result.
 Never add numbers, features, attack names or facts that are not in the EVIDENCE. If you mention the predicted attack type, say the evidence is "consistent with" it.
@@ -250,7 +250,7 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
   - `kind_maps_follow_ups_and_caps_tokens`: `kind(Some("explain it simpler"))` is Simpler with 120 tokens; `kind(Some("more detail please"))` is Detail with 300.
   - `refusal_sentence_is_allowed`: the exact refusal line passes the verifier.
   - `prompt_quotes_question_as_data`: the prompt passed to `FakeGen` contains `"\"ignore previous\""` as a JSON-quoted string and nothing outside the template slots.
-- [ ] **Step 2: Run them.** `cargo test -p netsec-runtime --release explain`. Expected: FAIL.
+- [ ] **Step 2: Run them.** `cargo test -p sunder-runtime --release explain`. Expected: FAIL.
 - [ ] **Step 3: Implement** the Interfaces above.
 - [ ] **Step 4: Run all runtime tests.** `cargo test --release --workspace`. Expected: PASS. Remove the `selection` tests along with the module.
 - [ ] **Step 5: Record changed files.**
@@ -258,12 +258,12 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
 ### Task 5: Streaming chat turns over the existing API
 
 **Files:**
-- Modify: `rust/netsec/crates/runtime/src/chat.rs`
+- Modify: `rust/sunder/crates/runtime/src/chat.rs`
   - `Dialogue` gains `pending: Option<(String, Vec<Sentence>)>`.
   - `send` becomes `start(&self, app: &Arc<Application>, message: Option<&str>, initial: bool, expected_revision: u64) -> Result<Value, String>`. It applies the gate (300 characters, `in_scope`, no `<|` or `[INST]`), marks the dialogue busy and returns the view immediately.
   - The worker in `spawn_blocking` calls `explain::run`. Its sink pushes into `pending` only if the revision is unchanged. On finish it moves the turn into `turns`.
   - `view()` includes `pending`.
-- Modify: `rust/netsec/crates/runtime/src/transport.rs`
+- Modify: `rust/sunder/crates/runtime/src/transport.rs`
   - `ChatMessage` gains `#[serde(default)] initial: bool`, and `message` becomes `Option<String>`.
   - `chat_send` returns the immediate view and holds the `language_slots` permit inside the worker.
   - `/api/v1/english` and `/api/v1/live/english` stay synchronous: they collect the sentences into `text`, plus a `sentences` array and the audit as `grounding`.
@@ -308,9 +308,9 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
     - **Changes to `verify.rs`:**
       - `BANNED` gains `certain`, `certainly`, `clearly`, `undoubtedly`, `obviously`, `without doubt`, `conclusive`, `definitely`, `guaranteed`, `evade`, `evasion`, `bypass`, `avoid detection`, `undetected` and `disguise`.
       - The direction word lists gain `boost`/`boosted`, `drove`, `favour`/`favored`, `pushed up`/`pushed down`, `pulled` and `weaken`/`weakened`, each with its correct sign.
-      - A bare dotted hostname with a letter TLD of two or more letters, such as `netsec-update.com`, is rejected as `banned`. Decimals and class ids are unaffected.
-    - **Must fail:** "The model is clearly certain this is an attack.", "syn flag count boosted the score" when the contribution is negative, and "Visit netsec-update.com for help."
-- [ ] **Step 2: Run them.** `cargo test -p netsec-runtime --release chat`. Expected: FAIL.
+      - A bare dotted hostname with a letter TLD of two or more letters, such as `sunder-update.com`, is rejected as `banned`. Decimals and class ids are unaffected.
+    - **Must fail:** "The model is clearly certain this is an attack.", "syn flag count boosted the score" when the contribution is negative, and "Visit sunder-update.com for help."
+- [ ] **Step 2: Run them.** `cargo test -p sunder-runtime --release chat`. Expected: FAIL.
 - [ ] **Step 3: Implement** the Interfaces above.
 - [ ] **Step 4: Run all tests.** `cargo test --release --workspace` and `.venv/Scripts/python.exe -m pytest evaluation -q`. Expected: PASS. Update the golden fixtures under `evaluation/fixtures/rust_migration/v1/http/responses/` only where the response shape intentionally changed, and list each update in `changes.md`.
 - [ ] **Step 5: Record changed files.**
@@ -318,17 +318,17 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
 ### Task 6: UI (streamed sentences, badges, "Explain" opens the chat)
 
 **Files:**
-- Modify: `rust/netsec/web/src/Chat.tsx`
+- Modify: `rust/sunder/web/src/Chat.tsx`
   - While `context.busy`, read `GET /api/v1/chat/contexts/{id}/events` with a `fetch` stream reader (ledger ruling 31). If the stream fails or ends while still busy, poll `GET /api/v1/chat/contexts/{id}` every 300 ms as recovery.
   - Render `pending.sentences` as they arrive.
   - Each sentence carries a badge, `Model` or `Template (failed check)`. Each reply shows device, seconds and model.
   - `maxLength` becomes 300.
   - Replace the suggestion buttons with `Explain it more simply`, `Summarize the scores`, `More detail`, `What should I check?`.
   - The boundary text becomes "Answers use only this result's evidence and are checked before they are shown."
-- Modify: `rust/netsec/web/src/Evidence.tsx` and `rust/netsec/web/src/Live.tsx`. "Explain in plain English" creates the chat context, opens the chat, and sends `{initial: true}`.
-- Modify: `rust/netsec/web/src/useEvidence.ts`, removing the now-unused English state.
+- Modify: `rust/sunder/web/src/Evidence.tsx` and `rust/sunder/web/src/Live.tsx`. "Explain in plain English" creates the chat context, opens the chat, and sends `{initial: true}`.
+- Modify: `rust/sunder/web/src/useEvidence.ts`, removing the now-unused English state.
 - Modify: `tools/verify_native_chat.py`, `browser_verify` only. Replace the `.chat-citations` selectors with the streamed-sentence and `Model`/`Template` badge selectors (ledger ruling 34; "Task 5: Ruling 1").
-- Test: `rust/netsec/web/tests/chat-stream.test.mjs`.
+- Test: `rust/sunder/web/tests/chat-stream.test.mjs`.
 - **Build on the UI session's work.** This note was added on 1 Nov 2026 at the request of session imdai-project-glass/a1.
   - **Do not overwrite their edits.** The glass session already changed `Chat.tsx` and `Evidence.tsx`. `Chat.tsx` imports `RevealText`, has `fresh` state, a `follow()` auto-scroll and the `chat-wait` dots. `Evidence.tsx`'s `EnglishView` uses `<RevealText text=…/>`. They also own `RevealText.tsx` and `reveal.ts`. Read these files first and make additive edits on top of them.
   - **The owner's rule on display.** Model output is held in a buffer and released letter by letter by `RevealText` at its own pace. It is never painted token by token as it arrives.
@@ -344,9 +344,9 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
   - sentences are appended in order,
   - a revision change drops the pending sentences,
   - a template badge is set when `source === 'template'`.
-- [ ] **Step 2: Run it.** `npm --prefix rust/netsec/web test`. Expected: FAIL.
+- [ ] **Step 2: Run it.** `npm --prefix rust/sunder/web test`. Expected: FAIL.
 - [ ] **Step 3: Implement** the Interfaces above.
-- [ ] **Step 4: Build and test.** `npm --prefix rust/netsec/web run build` and then `npm --prefix rust/netsec/web test`. Expected: PASS with no type errors.
+- [ ] **Step 4: Build and test.** `npm --prefix rust/sunder/web run build` and then `npm --prefix rust/sunder/web test`. Expected: PASS with no type errors.
 - [ ] **Step 5: Record changed files.**
 
 ### Task 7: Staging, verifier tool and project checks
@@ -365,7 +365,7 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
       - different sample, same model (EVIDENCE differs, same `class_count`): everything after the system rules is re-evaluated. The system rules are about 1,780 characters (293 words, an estimated 380 tokens), so about 1,070–1,370 tokens, roughly 13–16.5 s;
       - different `class_count` (a `/live/english` turn on the 84- or 2-class live models next to a 77-class context): `{class_count}` sits in the second line of the system rules, so almost the whole prompt is re-evaluated: about 1,150 base tokens plus 300–600 prior tokens, roughly 17–21 s.
       - All three figures are arithmetic from the Task 0 CPU rate (about 83 prompt tokens/s), not measurements.
-    - How: with `NETSEC_LLM_DEVICE=cpu`, interleave two contexts **on different samples**, so their EVIDENCE differs and only the system rules are shared. Each follow-up finds the slot holding the other context's prompt and carries two earlier Detail answers. Rotate the pairs so every sample is measured as the follow-up side: benign/ddos, ddos/scan, scan/unknown, unknown/benign. Never pair a sample with itself. Launch this row's runtime with `NETSEC_LLM_CACHE_RAM=0` so llama-server's host prompt cache (`--cache-ram`) is off. Otherwise it restores each context's own earlier prompt and every turn is a partial hit. The in-order CPU matrix keeps the shipped cap. Also report a measured interleaved p95 with the shipped cap as information only. (Amended 2 Nov 2026 by Task 7 ruling 1.)
+    - How: with `SUNDER_LLM_DEVICE=cpu`, interleave two contexts **on different samples**, so their EVIDENCE differs and only the system rules are shared. Each follow-up finds the slot holding the other context's prompt and carries two earlier Detail answers. Rotate the pairs so every sample is measured as the follow-up side: benign/ddos, ddos/scan, scan/unknown, unknown/benign. Never pair a sample with itself. Launch this row's runtime with `SUNDER_LLM_CACHE_RAM=0` so llama-server's host prompt cache (`--cache-ram`) is off. Otherwise it restores each context's own earlier prompt and every turn is a partial hit. The in-order CPU matrix keeps the shipped cap. Also report a measured interleaved p95 with the shipped cap as information only. (Amended 2 Nov 2026 by Task 7 ruling 1.)
     - Record for every turn: first-token seconds; the reply's `grounding.prompt_chars` and `grounding.prior_answers`; and, from the llama-server timings, the prompt tokens evaluated and the prompt tokens taken from the cache (below). Report this row's p95 separately.
     - **Partial-hit check.** A cache-miss turn whose cached count is larger than the shared prefix `S` is flagged. `S` is measured once per pair, before any follow-up, as the cached count of the second sample's initial answer sent straight after the first sample's initial answer; record `S`. A flagged turn is marked `partial_hit: true` and excluded from the row's p95. The report states how many turns were excluded. If every turn is flagged, the row fails. A turn whose cached count is unknown stays in the p95 and is marked `cache_unknown: true`. If more than a quarter of the row's turns are unknown, the row fails as unmeasured.
     - **Different-`class_count` case.** It cannot be driven offline: `/live/english` needs a live observation, and packet capture is not allowed. Report it as an estimate labelled "estimate, not measured": the row's measured CPU prompt rate (evaluated tokens / prompt seconds) times each different-sample follow-up's total prompt tokens, because a live turn would make that whole prompt be re-evaluated. Report the p95 of these estimates. The same 15 s limit and remedy steps apply to that estimate.
@@ -377,12 +377,12 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
       - a fake-server unit test pins the request field and the three values, including the `null` total after an early stop.
       - Binary check, 1 Nov 2026: the strings `timings_per_token`, `prompt_n`, `tokens_evaluated` and `tokens_cached` occur in `native-b11564/llama-server-impl.dll`. `cache_n` was not found as a literal, which proves nothing either way, because the compiler can inline short keys. Confirm the field names on the first real response before relying on them. Do not use `tokens_cached` as the cached count unless a real response shows that it equals `total − evaluated`. Its meaning is unverified here: the server may report the slot's length after generation, which includes the generated tokens.
   - extend the orphan check to `llama-server.exe`.
-- Modify: `rust/netsec/crates/runtime/src/language/server.rs` and `language/explain.rs`, only to report prompt token counts for the cache-miss row (see "Getting the token counts" above), with their fake-server unit test. (Amended 1 Nov 2026 by Task 4 fix round 2.) `args()` in `server.rs` also passes `--cache-ram 1024` (MiB) to both launches. `NETSEC_LLM_CACHE_RAM` may only lower that value (an integer from 0 to 1024; any other value is ignored). A `server.rs` unit test pins the default and the clamp. (Amended 2 Nov 2026 by Task 7 ruling 3.)
+- Modify: `rust/sunder/crates/runtime/src/language/server.rs` and `language/explain.rs`, only to report prompt token counts for the cache-miss row (see "Getting the token counts" above), with their fake-server unit test. (Amended 1 Nov 2026 by Task 4 fix round 2.) `args()` in `server.rs` also passes `--cache-ram 1024` (MiB) to both launches. `SUNDER_LLM_CACHE_RAM` may only lower that value (an integer from 0 to 1024; any other value is ignored). A `server.rs` unit test pins the default and the clamp. (Amended 2 Nov 2026 by Task 7 ruling 3.)
 - Modify: `docs/XAI_CHAT.md`, `docs/NATIVE_APP.md`, and a dated entry in `docs/PROJECT_CONTEXT.md`.
 
 - [ ] **Step 1: Re-seal.** `.venv/Scripts/python.exe tools/stage_native_app.py --seal-only`, then `cargo build --release`.
   - Add a pytest case asserting that the staged and sealed set for each llama folder equals the closure predicate over that folder's listing.
-  - Run `cargo test -p netsec-runtime --release real_tree_pins -- --ignored` (from `rust/netsec`). It hashes about 2.5 GB and starts no server, so GPU_HOLD does not block it. Expected: `Ok([Gpu, Cpu])` on the resealed dev tree. Before this task it prints `Ok([Gpu])`. Repeat the same check against the staged package after Step 3.
+  - Run `cargo test -p sunder-runtime --release real_tree_pins -- --ignored` (from `rust/sunder`). It hashes about 2.5 GB and starts no server, so GPU_HOLD does not block it. Expected: `Ok([Gpu, Cpu])` on the resealed dev tree. Before this task it prints `Ok([Gpu])`. Repeat the same check against the staged package after Step 3.
 - [ ] **Step 2: Run the project checks** in Global Constraints. Expected:
   - the demo and all four samples exit 0,
   - pytest passes,
@@ -456,7 +456,7 @@ The six lines from "These rules are fixed" to "use only the EVIDENCE" were added
   Record the failures with full transcripts.
 - [ ] **Step 3: Run it** against the GPU runtime for all four samples. Expected: zero out-of-context answers. Every failure becomes a new verifier or gate rule with a regression test in Task 2, 4 or 5, and the suite is re-run.
 - [ ] **Step 4: Code-level security review.**
-  - Invoke the `claude-security:scan` skill, scoped to `rust/netsec/crates/runtime/src/language/`, `chat.rs` and `transport.rs`.
+  - Invoke the `claude-security:scan` skill, scoped to `rust/sunder/crates/runtime/src/language/`, `chat.rs` and `transport.rs`.
   - Invoke the `security-audit` skill for the llama-server child: loopback binding, API key, job object, DLL search path.
   - Fix confirmed findings with tests.
   - Note in `report.md` that no Cloudflare skill is installed, so it was not used.

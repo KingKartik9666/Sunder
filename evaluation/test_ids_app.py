@@ -118,7 +118,7 @@ def test_home_and_workspace_routes_have_distinct_page_contracts(detector):
     client = create_app(detector).test_client()
     home = client.get("/")
     assert home.status_code == 200
-    assert "NetSec" in home.get_data(as_text=True)
+    assert "Sunder" in home.get_data(as_text=True)
     assert 'id="analyze-button"' not in home.get_data(as_text=True)
     for route, mode, heading in [("/live", "live", "Live screening"),
                                  ("/csv", "upload", "CSV analysis"),

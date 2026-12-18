@@ -1,12 +1,12 @@
 use anyhow::{Context, Result};
-use netsec_llm_spike::{adapter, grounding, Request};
+use sunder_llm_spike::{adapter, grounding, Request};
 use serde_json::{json, Value};
 use std::{env, fs};
 
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().collect();
     if args.len() != 4 {
-        anyhow::bail!("Usage: netsec-llm-spike native|child|grounding request.json output.json");
+        anyhow::bail!("Usage: sunder-llm-spike native|child|grounding request.json output.json");
     }
     let input = fs::read_to_string(&args[2]).context("read spike request")?;
     let output = if args[1] == "grounding" {

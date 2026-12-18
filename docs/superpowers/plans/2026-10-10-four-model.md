@@ -2,7 +2,7 @@
 
 > For agentic workers: execute incrementally with failure tests and an independent final review.
 
-**Goal:** Preserve NetSec and deliver an isolated four-family research workspace with fresh common-dataset training.
+**Goal:** Preserve Sunder and deliver an isolated four-family research workspace with fresh common-dataset training.
 **Architecture:** Add typed adapters and a process-isolated registry around the existing application. Keep research training separate from CPU app inference and optional XAI/language services.
 **Tech stack:** Python 3.11, Flask, multiprocessing, existing XGBoost/Torch/efficient-kan/HEM, local HTML/CSS/JS.
 **Spec:** docs/superpowers/specs/2026-10-10-four-model-design.md

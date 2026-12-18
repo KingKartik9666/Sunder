@@ -1,15 +1,15 @@
-"""Build the native NetSec Windows application (Rust + egui) from approved local assets.
+"""Build the native Sunder Windows application (Rust + egui) from approved local assets.
 
 Python orchestrates developer tooling only. It is never copied into the app.
 Model export/training and network downloads are not performed by this command;
 the Rust crates must already be in the project's cargo cache (.tools/cargo).
 
-Output: artifacts/application/package_root (bin/NetSec.exe, the sealed runtime
+Output: artifacts/application/package_root (bin/Sunder.exe, the sealed runtime
 resources and the VC runtime DLLs). The language model is not part of the app;
-NetSec downloads it as a language pack on first launch.
+Sunder downloads it as a language pack on first launch.
 
 With --installer, also packs the release (tools/pack_native_release.py) and builds the
-online installer NetSec-Setup-<version>.exe into artifacts/desktop/releases/<version>/.
+online installer Sunder-Setup-<version>.exe into artifacts/desktop/releases/<version>/.
 """
 from pathlib import Path
 import argparse
@@ -37,7 +37,7 @@ def msvc_environment() -> dict[str, str]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--installer", action="store_true", help="Also pack the release parts and build NetSec-Setup.exe")
+    parser.add_argument("--installer", action="store_true", help="Also pack the release parts and build Sunder-Setup.exe")
     args = parser.parse_args()
     cargo = Path(os.environ["USERPROFILE"]) / ".cargo/bin/cargo.exe"
     if not cargo.is_file():
@@ -47,8 +47,8 @@ def main():
     def run(command, cwd=ROOT, env=None):
         subprocess.run([str(value) for value in command], cwd=cwd, check=True, env=env)
 
-    # netsec-runtime stays buildable for the HTTP verification tools (tools/verify_native_app.py, red-team replay).
-    run([cargo, "build", "--locked", "--offline", "--release", "-p", "netsec-desktop", "-p", "netsec-runtime"], ROOT / "rust/netsec", environment)
+    # sunder-runtime stays buildable for the HTTP verification tools (tools/verify_native_app.py, red-team replay).
+    run([cargo, "build", "--locked", "--offline", "--release", "-p", "sunder-desktop", "-p", "sunder-runtime"], ROOT / "rust/sunder", environment)
     run([sys.executable, ROOT / "tools/stage_native_app.py", "--seal-only"])
     run([sys.executable, ROOT / "tools/stage_native_app.py"])
     if args.installer:
@@ -59,8 +59,8 @@ def main():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         payload = module.RELEASES / module.version() / "payload.json"
-        run([cargo, "build", "--locked", "--offline", "--release", "-p", "netsec-setup"], ROOT / "rust/netsec",
-            dict(environment, NETSEC_SETUP_PAYLOAD=str(payload)))
+        run([cargo, "build", "--locked", "--offline", "--release", "-p", "sunder-setup"], ROOT / "rust/sunder",
+            dict(environment, SUNDER_SETUP_PAYLOAD=str(payload)))
         run([sys.executable, packer, "finish"])
 
 

@@ -105,7 +105,7 @@ def run(binary: Path, args: list[str]) -> tuple[dict, float]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=ROOT / "rust/spikes/capture/target/release/netsec-capture-spike.exe")
+    parser.add_argument("--binary", type=Path, default=ROOT / "rust/spikes/capture/target/release/sunder-capture-spike.exe")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/rust_migration/phase1/capture")
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()

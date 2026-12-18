@@ -1,11 +1,11 @@
-"""Pack the staged native app for the online installer (NetSec-Setup.exe) and the GitHub release.
+"""Pack the staged native app for the online installer (Sunder-Setup.exe) and the GitHub release.
 
 Input: the sealed package from tools/stage_native_app.py (artifacts/application/package_root).
 Output, in artifacts/desktop/releases/<version>/:
-  NetSec-<version>-x64.zip.001 ...   the package as one standard ZIP, split into parts below GitHub's 2 GiB limit
+  Sunder-<version>-x64.zip.001 ...   the package as one standard ZIP, split into parts below GitHub's 2 GiB limit
                                       (7-Zip opens the split set directly; `copy /b` joins it)
   payload.json                        part names, sizes and SHA-256 digests; compiled into setup.exe
-  NetSec-Setup-<version>.exe          after `finish`, the installer built with that payload.json
+  Sunder-Setup-<version>.exe          after `finish`, the installer built with that payload.json
   SHA256SUMS-<version>.txt            after `finish`, digests of every file to upload
 
 The language model (artifacts/llm/*.gguf) is left out: the app downloads it from the language-pack release.
@@ -24,17 +24,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "artifacts/application/package_root"
 RELEASES = ROOT / "artifacts/desktop/releases"
-REPOSITORY = "KingKartik9666/NetSec"
+REPOSITORY = "KingKartik9666/Sunder"
 PART_BYTES = 512 * 1024 * 1024
 # A fixed timestamp keeps the ZIP byte-for-byte reproducible from the same package.
 STAMP = (2026, 1, 1, 0, 0, 0)
 
 
 def version() -> str:
-    text = (ROOT / "rust/netsec/Cargo.toml").read_text(encoding="utf-8")
+    text = (ROOT / "rust/sunder/Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^\[workspace\.package\][^\[]*?^version\s*=\s*"([0-9.]+)"', text, re.M | re.S)
     if not match:
-        raise SystemExit("rust/netsec/Cargo.toml has no [workspace.package] version")
+        raise SystemExit("rust/sunder/Cargo.toml has no [workspace.package] version")
     return match.group(1)
 
 
@@ -96,7 +96,7 @@ def split(archive: Path, part_bytes: int = PART_BYTES) -> list[Path]:
 
 def make_payload(package: Path, out: Path, app_version: str, part_bytes: int = PART_BYTES) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    name = f"NetSec-{app_version}-x64.zip"
+    name = f"Sunder-{app_version}-x64.zip"
     for stale in out.glob(f"{name}*"):
         stale.unlink()
     archive = out / name
@@ -118,7 +118,7 @@ def finish(out: Path, app_version: str, setup_exe: Path) -> Path:
     payload = json.loads((out / "payload.json").read_text(encoding="utf-8"))
     if payload["app_version"] != app_version:
         raise SystemExit(f"payload.json is for {payload['app_version']}, not {app_version}")
-    installer = out / f"NetSec-Setup-{app_version}.exe"
+    installer = out / f"Sunder-Setup-{app_version}.exe"
     shutil.copy2(setup_exe, installer)
     uploads = [installer] + [out / p["name"] for p in payload["parts"]]
     for part, recorded in zip(uploads[1:], payload["parts"]):
@@ -134,7 +134,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("payload", help="ZIP and split the staged package, write payload.json")
     done = sub.add_parser("finish", help="copy the built installer and write SHA256SUMS")
-    done.add_argument("--setup", type=Path, default=ROOT / "rust/netsec/target/release/NetSec-Setup.exe")
+    done.add_argument("--setup", type=Path, default=ROOT / "rust/sunder/target/release/Sunder-Setup.exe")
     args = parser.parse_args()
     app_version = version()
     out = RELEASES / app_version

@@ -1,8 +1,8 @@
-# NetSec desktop application
+# Sunder desktop application
 
-> Current desktop (NetSec 0.7, December 2026): `NetSec.exe`, one native Rust (egui) Windows app that runs native inference across ten visible models in-process. The Electron shell and the React/TypeScript UI were removed in 0.7. [NATIVE_APP.md](NATIVE_APP.md) supersedes the historical Electron, Python-service, Tauri and four-model delivery directions below; this page records the Python-era Electron desktop (NetSec 0.3), and its rebuild, Linux and `npm` steps no longer apply. Research workflows remain separate.
+> Current desktop (Sunder 0.7, December 2026): `Sunder.exe`, one native Rust (egui) Windows app that runs native inference across ten visible models in-process. The Electron shell and the React/TypeScript UI were removed in 0.7. [NATIVE_APP.md](NATIVE_APP.md) supersedes the historical Electron, Python-service, Tauri and four-model delivery directions below; this page records the Python-era Electron desktop (Sunder 0.3), and its rebuild, Linux and `npm` steps no longer apply. Research workflows remain separate.
 
-The Windows packaging configuration installs NetSec, its embedded Python interpreter,
+The Windows packaging configuration installs Sunder, its embedded Python interpreter,
 CPU inference libraries, the original and promoted XGBoost checkpoints, training-only XAI
 reference rows, local fonts and a small quantized language model. The receiving
 PC does **not** need Python, pip, Node.js, CUDA or an API key. The app runs
@@ -14,7 +14,7 @@ in every analysis workspace. No monitoring or language generation starts on laun
 ## Installing on Windows
 
 The checked UI release is
-`artifacts/desktop/ui-releases/NetSec-Setup-0.3.0-x64.exe`. Its packaged executable
+`artifacts/desktop/ui-releases/Sunder-Setup-0.3.0-x64.exe`. Its packaged executable
 passed all 30 desktop checks, including multipage navigation, themed controls,
 lifecycle pages, renderer isolation and owned-service shutdown. This release uses
 the verified full source snapshot under `artifacts/ui_redesign/package-source`
@@ -35,19 +35,19 @@ SHA256 and valid Nmap Software LLC Authenticode signature, then open its normal
 interactive wizard. Complete that wizard's license and driver approval prompts.
 If skipped or offline, sample analysis, CSV analysis and OS connection monitoring
 remain usable. Npcap can be installed later from [the official download
-page](https://npcap.com/#download); restart NetSec afterwards.
+page](https://npcap.com/#download); restart Sunder afterwards.
 
-Npcap is not inside the NetSec installer. Its publisher reserves redistribution
+Npcap is not inside the Sunder installer. Its publisher reserves redistribution
 and silent installation for [Npcap OEM licensing](https://npcap.com/oem/).
 No OEM license has been supplied for this project. The optional setup step
-respects the vendor's interactive installer. Uninstalling NetSec leaves the
+respects the vendor's interactive installer. Uninstalling Sunder leaves the
 separate driver in place because other applications may use it.
 
 ## Using the app
 
-1. Launch **NetSec** from source, or from a verified rebuilt shortcut. Home (`/`)
+1. Launch **Sunder** from source, or from a verified rebuilt shortcut. Home (`/`)
    links to **Live screening** (`/live`), **CSV analysis** (`/csv`) and
-   **Samples** (`/samples`). Clicking the NetSec title returns Home.
+   **Samples** (`/samples`). Clicking the Sunder title returns Home.
 2. In Live screening, choose your active adapter, select packet inspection and
    Start. Use your computer normally and allow at least ten seconds for the
    first nonempty packet window. Stop when finished.
@@ -69,7 +69,7 @@ only fixed window/lifecycle methods through a preload bridge: minimize,
 toggleMaximize, requestClose, confirmClose, cancelClose, retry, getState and onState.
 It does not receive arbitrary IPC access.
 
-Local `/loading`, `/error` and `/exit` pages share the NetSec theme. The desktop
+Local `/loading`, `/error` and `/exit` pages share the Sunder theme. The desktop
 also has a self-contained startup/error shell, so a missing or stopped Python
 service can show an error inside the app. In the browser launcher, the same
 visual pages cannot replace the browser's own title bar or close an arbitrary

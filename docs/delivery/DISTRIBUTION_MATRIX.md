@@ -6,8 +6,8 @@ Checked 20 October 2026. Recommendation: **direct signed x64 NSIS EXE first; Sto
 
 | Artifact | Bytes | SHA256 | Signature |
 | --- | ---: | --- | --- |
-| `artifacts/desktop/ui-releases/NetSec-Setup-0.3.0-x64.exe` | 678,059,223 | `a12e502dfebf9624000e8b9c28dae5b06104fe60d3e413beac1e274d460ff60a` | NotSigned |
-| `artifacts/desktop/releases/NetSec-Setup-0.3.0-x64.exe` | 678,061,427 | `756ed3598edc12e3fb89618cd87b83cd7cdcc1e0d74ac412981a6210b717f040` | NotSigned |
+| `artifacts/desktop/ui-releases/Sunder-Setup-0.3.0-x64.exe` | 678,059,223 | `a12e502dfebf9624000e8b9c28dae5b06104fe60d3e413beac1e274d460ff60a` | NotSigned |
+| `artifacts/desktop/releases/Sunder-Setup-0.3.0-x64.exe` | 678,061,427 | `756ed3598edc12e3fb89618cd87b83cd7cdcc1e0d74ac412981a6210b717f040` | NotSigned |
 
 The same version/filename has different bytes in two directories. Preserve both and use exact path/hash in any test or release decision. Reusing version 0.3.0 for a changed public artifact would defeat immutable release identity. `installers.json` records fresh Authenticode/hash results.
 

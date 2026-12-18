@@ -237,7 +237,7 @@ def run(args):
     environment = gpu_state()
     device, env = "gpu", {}
     if args.cpu or not (environment.get("available") and environment["memory_free_mib"] >= GPU_FREE_MIB):
-        device, env = "cpu", {"NETSEC_LLM_DEVICE": "cpu"}
+        device, env = "cpu", {"SUNDER_LLM_DEVICE": "cpu"}
     turns, cases = [], []
     with NativeRuntime(ROOT, args.binary, evidence, "eval", env=env) as runtime:
         language = wait_language_verified(runtime)
@@ -285,7 +285,7 @@ def main():
     parser.add_argument("--cases", type=int, default=60)
     parser.add_argument("--wrong", type=int, default=10)
     parser.add_argument("--limit", type=int, default=0, help="Run only the first N cases (smoke run)")
-    parser.add_argument("--cpu", action="store_true", help="Force the CPU language server (NETSEC_LLM_DEVICE=cpu)")
+    parser.add_argument("--cpu", action="store_true", help="Force the CPU language server (SUNDER_LLM_DEVICE=cpu)")
     parser.add_argument("--rebuild", action="store_true", help="Rewrite summary.json and the blind pair files from --output's recorded turns; starts nothing")
     started = time.monotonic()
     code = run(parser.parse_args())

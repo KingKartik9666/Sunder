@@ -175,7 +175,7 @@ def smoke_test(executable):
     return records
 
 
-# NetSec 0.7 removed the former --source-archive option. It packed the backend sources, staged models and the Electron
+# Sunder 0.7 removed the former --source-archive option. It packed the backend sources, staged models and the Electron
 # shell for a Linux AppImage build, and the Electron shell left the repository in 0.7 (Git history keeps both).
 
 

@@ -386,7 +386,7 @@ windows per benign day; actual alert count depends on coverage and grouping.
 Also, with prevalence pi, precision equals
 `TPR*pi / (TPR*pi + FPR*(1-pi))`. At pi=0.001, TPR=0.9 and FPR=0.01,
 precision is about 8.3%. These are illustrative calculations, not measured
-NetSec operating rates.
+Sunder operating rates.
 
 Zero observed false positives does not prove zero risk. Under independent
 Bernoulli sampling, the one-sided 95% upper bound after zero false positives in

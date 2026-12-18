@@ -20,7 +20,7 @@ def install_startup(study):
     identity=read(study/'study.json')['protocol_fingerprint'][:12]
     startup=Path(os.environ['APPDATA'])/'Microsoft/Windows/Start Menu/Programs/Startup'
     startup.mkdir(parents=True,exist_ok=True)
-    path=startup/f'NetSec-live-study-{identity}.vbs'
+    path=startup/f'Sunder-live-study-{identity}.vbs'
     import subprocess
     command=subprocess.list2cmdline([sys.executable,str(ROOT/'experiment/train_live_models.py'),'supervise','--study',str(study)])
     def vb(value):return '"'+str(value).replace('"','""')+'"'
@@ -37,7 +37,7 @@ def remove_startup(study):
     if not marker.exists():return
     saved=read(marker);path=Path(saved['path'])
     expected=Path(os.environ['APPDATA'])/'Microsoft/Windows/Start Menu/Programs/Startup'
-    if path.parent.resolve()!=expected.resolve() or not path.name.startswith('NetSec-live-study-'):
+    if path.parent.resolve()!=expected.resolve() or not path.name.startswith('Sunder-live-study-'):
         raise ValueError('Startup path is outside this study scope')
     if path.exists() and digest(path)==saved['sha256']:path.unlink()
 

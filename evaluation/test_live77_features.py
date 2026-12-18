@@ -134,7 +134,7 @@ def test_contract_groups_and_vocabularies_are_unchanged():
         stem = f"network_ports_{d}__present_"
         ports = [int(f["name"][len(stem):]) for f in c["features"] if f["name"].startswith(stem) and not f["name"].endswith("UNSEEN")]
         assert ports == c["port_vocabulary"][d] and len(ports) == 96
-    rust = json.loads((ROOT / "rust/netsec/crates/runtime/src/live/port_features.json").read_text(encoding="utf-8"))
+    rust = json.loads((ROOT / "rust/sunder/crates/runtime/src/live/port_features.json").read_text(encoding="utf-8"))
     assert rust == [f["name"] for f in c["features"] if f["group"] == "port_presence" and not f["name"].endswith("UNSEEN")]
 
 

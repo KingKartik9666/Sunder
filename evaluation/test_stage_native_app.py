@@ -25,7 +25,7 @@ def test_seal_defers_llm_weights_and_cuda_runtime_to_background(tmp_path):
         f"{CPU}/ggml-base.dll": "startup",
         f"{CPU}/llama.dll": "startup",
         f"{CUDA}/sub/nested.dll": "startup",
-        "bin/netsec-runtime.exe": "startup",
+        "bin/sunder-runtime.exe": "startup",
         "framework/rag/knowledge.json": "startup",
         "artifacts/application/native_models_v1/catalog.json": "startup",
         "artifacts/application/native_models_v1/xgboost/model.ubj": "model_load",
@@ -66,7 +66,7 @@ def test_closure_predicate_mirrors_server_closure(tmp_path):
 def test_other_tools_match_rust_closure():
     import re
     from tools.stage_native_app import OTHER_TOOLS, ROOT
-    source = (ROOT / "rust/netsec/crates/runtime/src/language/server.rs").read_text(encoding="utf-8")
+    source = (ROOT / "rust/sunder/crates/runtime/src/language/server.rs").read_text(encoding="utf-8")
     listed = re.search(r'const OTHER_TOOLS:\[&str;\d+\]=\[([^\]]*)\]', source).group(1)
     assert sorted(OTHER_TOOLS) == sorted(re.findall(r'"([^"]+)"', listed))
 

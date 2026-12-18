@@ -1,4 +1,4 @@
-# NetSec runtime migration: Phase 0
+# Sunder runtime migration: Phase 0
 
 Status: 12 October 2026. This is a source baseline and migration design, not an
 implemented Rust backend. The owner explicitly allowed this preparatory work
@@ -280,7 +280,7 @@ enforce it with an actual copied-template build/test at Phase 2.
    decision. No Rust parity numbers have been measured in Phase 0.
 2. **Skeleton:** core contracts/supervision/template plus HTTP/handshake/auth/
    templates/static and status through Electron. Add
-   `NETSEC_BACKEND=python|rust`, default Python. Add CI fmt, clippy, tests and
+   `SUNDER_BACKEND=python|rust`, default Python. Add CI fmt, clippy, tests and
    `cargo metadata` dependency enforcement; commit `Cargo.lock`, use
    `cargo-deny`, `thiserror` in libraries and `anyhow` only in the binary.
    Test init/start/stop, idempotent stop, failed start, injected panic,

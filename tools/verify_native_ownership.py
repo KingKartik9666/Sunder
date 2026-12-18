@@ -23,7 +23,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     evidence = Evidence(args.output)
-    binary = evidence.folder / "bin/netsec-runtime.exe"
+    binary = evidence.folder / "bin/sunder-runtime.exe"
     binary.parent.mkdir(exist_ok=True)
     shutil.copy2(args.binary, binary)
     runtime = NativeRuntime(args.root, binary, evidence, "forced-parent")

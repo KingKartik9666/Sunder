@@ -74,7 +74,7 @@ def compare(binary: Path, checkpoint: Path, expected: str, rows: list, directory
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=ROOT/'rust/spikes/xgboost/target/release/netsec-xgboost-spike.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT/'rust/spikes/xgboost/target/release/sunder-xgboost-spike.exe')
     parser.add_argument('--output', type=Path, default=ROOT/'artifacts/rust_migration/phase1/xgboost')
     parser.add_argument('--real', action='store_true', help='Also compare existing app bundles without changing them')
     args = parser.parse_args(argv)

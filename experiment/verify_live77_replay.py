@@ -31,7 +31,7 @@ if str(ROOT) not in sys.path:
 from experiment.verify_live_feature_replay import DEFAULT_PCAP, read_pcap_window  # noqa: E402
 from framework.training.csv_v3 import live77_reference as ref  # noqa: E402
 
-# Built with CARGO_TARGET_DIR=artifacts/app_v0_6_20261102/cargo-target (never rust/netsec/target).
+# Built with CARGO_TARGET_DIR=artifacts/app_v0_6_20261102/cargo-target (never rust/sunder/target).
 DEFAULT_BINARY = ROOT / "artifacts/app_v0_6_20261102/cargo-target/debug/examples" / (
     "feature_replay.exe" if sys.platform == "win32" else "feature_replay")
 FIXTURES = ROOT / "evaluation/fixtures/live77/frames_v1.json"

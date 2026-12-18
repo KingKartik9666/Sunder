@@ -23,7 +23,7 @@ def install_startup(study):
     identity = read(study / 'study.json')['protocol_fingerprint'][:12]
     directory = Path(os.environ['APPDATA']) / 'Microsoft/Windows/Start Menu/Programs/Startup'
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f'NetSec-live-study-{identity}.vbs'
+    path = directory / f'Sunder-live-study-{identity}.vbs'
     command = subprocess.list2cmdline([sys.executable, str(CLI), 'supervise', '--study', str(study)])
     quote = lambda value: '"' + str(value).replace('"', '""') + '"'
     text = 'Set shell = CreateObject("WScript.Shell")\n' + 'shell.CurrentDirectory = ' + quote(ROOT) + '\n'
