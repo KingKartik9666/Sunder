@@ -1,8 +1,7 @@
 # Project guidance
 
-Read `docs/PROJECT_CONTEXT.md` completely before planning, modifying, or evaluating
-this project. It is the persistent research and architecture context; verify its
-implementation-specific claims against current source and executed checks.
+Verify implementation-specific claims against the current source and executed checks
+before planning, modifying or evaluating this project.
 
 - Keep our code in the existing project directories and external repositories isolated.
 - Preserve the distinction between real HEM, DemoDetector, simplified XAI,

@@ -13,7 +13,7 @@ as part of an explicitly requested desktop explanation; the synthetic
 ## What the knowledge contains
 
 `framework/rag/knowledge.json` contains twelve original project-curated passages.
-They summarize checked sections of `docs/APP.md`, `docs/LIVE_MONITORING.md` and
+They summarize checked sections of the retired desktop guide, `docs/LIVE_MONITORING.md` and
 `framework/xai/model_evidence.py`. This is a small local explanation corpus, not
 a cybersecurity encyclopedia, imported research paper collection or web crawler.
 
@@ -55,7 +55,7 @@ inventing passages.
 ## Generation and checks
 
 `framework/llm/local_model.py` supplies the retrieved text and a compact facts list
-to actual Qwen2.5-0.5B-Instruct generation. The facts preserve the selected
+to local Qwen generation (Qwen3-4B-Instruct in the current app; see NATIVE_APP.md). The facts preserve the selected
 prediction and strongest signed SHAP directions. Retrieved background is labelled
 separately from measured evidence. No relevant match means an empty background;
 the audit reports that outcome explicitly.

@@ -25,11 +25,8 @@ tools/build_native_desktop.py
 run_desktop.py
 evaluation/test_stage_native_app.py
 
-# Design record and documentation.
+# Technical documentation (published set only; see docs/GITHUB_UPLOAD_RULES.md in the workspace).
 docs/NATIVE_APP.md
-docs/superpowers/specs/2026-12-15-native-gui-design.md
-docs/superpowers/specs/2026-12-16-modern-legacy-look-design.md
-docs/superpowers/plans/2026-12-15-native-gui.md
 
 # Delivery tooling itself.
 tools/sync_delivery.py
@@ -51,5 +48,4 @@ rust/sunder/vendor/egui-wgpu/
 rust/sunder/crates/setup/
 tools/pack_native_release.py
 evaluation/test_pack_native_release.py
-docs/superpowers/specs/2026-12-17-setup-bootstrapper-design.md
 docs/UPDATES_0.7.1.1.md

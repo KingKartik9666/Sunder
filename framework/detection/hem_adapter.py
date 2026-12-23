@@ -52,7 +52,7 @@ class HEMAdapter(BaseDetector):
             "reason": (
                 "Real HEM inference is unavailable: inference bridge not implemented. "
                 f"{len(missing)} of {len(self.required_artifacts)} expected artifacts missing. "
-                "See docs/HEM_INTEGRATION.md for data, preprocessing and validation requirements."
+                "HEM is an external repository and is not included in this source tree."
             ),
         }
 
