@@ -154,7 +154,15 @@ in a clean checkout they have nothing to load.
 The fully native Windows app lives in `rust/sunder/crates/desktop` (binary `Sunder.exe`, eframe/egui 0.38 on wgpu).
 It hosts `sunder-runtime` in-process through `crates/runtime/src/service.rs`; there is no web view, Node or loopback
 HTTP in this path. The Electron shell and the React renderer were removed in 0.7 (owner decision, 16 December 2026);
-the window icon now lives in `crates/desktop/assets` (`icon.png`, `icon.ico`).
+the app icon lives in `crates/desktop/assets`.
+
+App icon (23 December 2026: the white teddy with a swash S eye and a crimson X eye). `icon.ico` is the source of every
+Windows icon. It has frames at 256, 64, 48, 40, 32, 24, 20 and 16 px; the 40 px and smaller frames are pixel-fitted by
+hand. `build.rs` and `icon_resource.rs` compile it into `Sunder.exe` and `Sunder-Setup.exe` as icon 1, which Explorer,
+the Start-menu shortcut and Apps & features show. The build needs `rc.exe` from the Windows SDK. At run time,
+`src/app_icon.rs` gives the window the frames for its DPI (16 and 32 px at 100 %). Without it, eframe would resample
+`icon.png`, its 256 px fallback, which must stay identical to the .ico's 256 px frame. The art, the build script
+(`build_ico.py`) and an exe and window check (`verify_exe_icon.py`) are in `artifacts/sunder_icon_20261223/`.
 
 ```powershell
 . .\.tools\msvc-env.ps1            # local VS Build Tools; sets $cargo

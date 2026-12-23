@@ -178,6 +178,7 @@ impl SunderApp{
         if composited{platform::clear_window_surface(cc);}
         platform::style_window(cc,theme::resolves_dark(&ctx,preference));
         platform::watch_moves(cc,&ctx);
+        crate::app_icon::use_embedded(cc);
         app.start_boot(&ctx);
         crate::trace::mark("app setup done");
         app

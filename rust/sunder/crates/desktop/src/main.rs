@@ -1,6 +1,7 @@
 //! Sunder for Windows: one native executable hosting the analysis runtime in-process.
 #![cfg_attr(not(test),windows_subsystem="windows")]
 mod app;
+mod app_icon;
 mod backdrop;
 mod boot;
 mod bridge;

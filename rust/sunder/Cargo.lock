@@ -1987,120 +1987,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunder-capture-spike"
-version = "0.1.0"
-dependencies = [
- "libloading",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "sunder-core"
-version = "0.7.1"
-dependencies = [
- "csv",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sunder-desktop"
-version = "0.7.1"
-dependencies = [
- "eframe",
- "egui",
- "egui_kittest",
- "image",
- "naga",
- "sunder-runtime",
- "pollster",
- "raw-window-handle",
- "rfd",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "tokio",
- "ureq",
- "wgpu",
- "windows",
- "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "sunder-explain"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "sunder-models"
-version = "0.1.0"
-dependencies = [
- "sunder-xgboost-spike",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sunder-runtime"
-version = "0.7.1"
-dependencies = [
- "axum",
- "futures-util",
- "getrandom 0.3.4",
- "libloading",
- "sunder-capture-spike",
- "sunder-core",
- "sunder-explain",
- "sunder-models",
- "sunder-xgboost-spike",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "sunder-setup"
-version = "0.7.1"
-dependencies = [
- "eframe",
- "egui",
- "flate2",
- "rfd",
- "serde_json",
- "sha2",
- "tempfile",
- "ureq",
- "wgpu",
- "windows",
- "windows-sys 0.59.0",
- "zip",
-]
-
-[[package]]
-name = "sunder-xgboost-spike"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "nohash-hasher"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3275,6 +3161,121 @@ name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
+
+[[package]]
+name = "sunder-capture-spike"
+version = "0.1.0"
+dependencies = [
+ "libloading",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "sunder-core"
+version = "0.7.1"
+dependencies = [
+ "csv",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "sunder-desktop"
+version = "0.7.1"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui_kittest",
+ "image",
+ "naga",
+ "pollster",
+ "raw-window-handle",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sunder-runtime",
+ "tempfile",
+ "tokio",
+ "ureq",
+ "wgpu",
+ "windows",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "sunder-explain"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "sunder-models"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "sunder-xgboost-spike",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "sunder-runtime"
+version = "0.7.1"
+dependencies = [
+ "axum",
+ "futures-util",
+ "getrandom 0.3.4",
+ "libloading",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sunder-capture-spike",
+ "sunder-core",
+ "sunder-explain",
+ "sunder-models",
+ "sunder-xgboost-spike",
+ "tokio",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "sunder-setup"
+version = "0.7.1"
+dependencies = [
+ "eframe",
+ "egui",
+ "flate2",
+ "raw-window-handle",
+ "rfd",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "ureq",
+ "wgpu",
+ "windows",
+ "windows-sys 0.59.0",
+ "zip",
+]
+
+[[package]]
+name = "sunder-xgboost-spike"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+]
 
 [[package]]
 name = "syn"

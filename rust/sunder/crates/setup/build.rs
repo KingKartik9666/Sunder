@@ -5,7 +5,12 @@
 //! development builds and tests run.
 use std::{env, fs, path::PathBuf};
 
+// The app icon, also built into the installer.
+include!("../desktop/icon_resource.rs");
+
 fn main() {
+    let dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
+    embed_app_icon(&dir.join("..").join("desktop").join("assets").join("icon.ico"));
     println!("cargo:rerun-if-env-changed=SUNDER_SETUP_PAYLOAD");
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("payload.json");
     let bytes = match env::var_os("SUNDER_SETUP_PAYLOAD") {

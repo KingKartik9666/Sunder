@@ -10,6 +10,9 @@
 //!   --quiet                   install without a window (exit code 0 on success); with --log <file> for the outcome
 //!   --no-desktop-shortcut     quiet install without a desktop shortcut
 #![cfg_attr(not(test), windows_subsystem = "windows")]
+// The app's runtime icon module, shared (see its header).
+#[path = "../../desktop/src/app_icon.rs"]
+mod app_icon;
 mod fetch;
 mod install;
 mod job;
@@ -84,7 +87,10 @@ fn main() {
     }
     let options = eframe::NativeOptions { viewport, centered: true, wgpu_options: renderer(), ..Default::default() };
     let title = if args.uninstall { "Remove Sunder" } else { "Sunder Setup" };
-    if let Err(error) = eframe::run_native(title, options, Box::new(move |cc| Ok(Box::new(ui::SetupApp::new(cc, args))))) {
+    if let Err(error) = eframe::run_native(title, options, Box::new(move |cc| {
+        app_icon::use_embedded(cc);
+        Ok(Box::new(ui::SetupApp::new(cc, args)))
+    })) {
         fatal(&format!(
             "Sunder Setup could not open its window: {error}\n\nSunder needs DirectX 12. You can also download the app parts from https://github.com/{}/releases and unpack them with 7-Zip.",
             payload::REPOSITORY
