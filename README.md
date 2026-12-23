@@ -2,7 +2,7 @@
 
 # Sunder
 
-**Name changed from NetSec to Sunder** in 0.7.1.1, which also brings a new app icon. Releases up to 0.7.0 carry the old name.
+**Name changed from NetSec to Sunder** in 0.7.1.1, which also brings a new app icon. Releases up to 0.7.0 were published as NetSec; their files and the app they install still use that name.
 
 Current desktop: **`Sunder.exe`, a native Rust (egui) Windows app** with in-process native inference and ten visible models. The Electron shell and the React/TypeScript UI were removed in 0.7. See [the native application guide](docs/NATIVE_APP.md) for architecture, build and verification. Python sections below describe retained research and legacy workflows.
 

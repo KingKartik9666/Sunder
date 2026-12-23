@@ -20,14 +20,14 @@ pub(crate) fn root_for(exe:&Path)->Option<PathBuf>{
     folder.ancestors().find(|dir|dir.join(SEAL).is_file()&&dir.join("rust").join("sunder").is_dir()).map(Path::to_path_buf)
 }
 
-/// Per-user data (`%APPDATA%\Sunder`), the folder the Electron build used, so the launch count, theme and
-/// verified-model marker carry over.
+/// Per-user data (`%APPDATA%\Sunder`). The Electron and 0.7.0 builds used `%APPDATA%\NetSec`, which is moved here once,
+/// so the launch count, theme and verified-model marker carry over.
 pub fn data_dir()->PathBuf{
     // Debug builds can be pointed at a throwaway folder so test runs never touch the real launch counter.
     #[cfg(debug_assertions)]if let Some(dir)=std::env::var_os("SUNDER_DATA_DIR"){return PathBuf::from(dir);}
     let base=std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
     let dir=base.join("Sunder");
-    // The app was called NetSec until 0.7.1: carry its settings over once, never overwriting a Sunder folder.
+    // The app was called NetSec until 0.7.1.1: carry its settings over once, never overwriting a Sunder folder.
     let legacy=base.join("NetSec");
     if !dir.exists()&&legacy.is_dir(){let _=std::fs::rename(&legacy,&dir);}
     dir
