@@ -86,4 +86,16 @@ def test_missing_sealed_file_stops_packing(tmp_path):
 
 
 def test_version_comes_from_the_workspace():
-    assert pack.version().count(".") == 2
+    assert pack.version().count(".") in (2, 3)
+
+
+def test_release_version_may_add_a_fourth_part():
+    cargo = '[workspace.package]\nversion = "0.7.1"\nedition = "2021"\n'
+    assert pack.version(cargo) == "0.7.1"
+    assert pack.version(cargo + '\n[workspace.metadata.sunder]\nrelease = "0.7.1.1"\n') == "0.7.1.1"
+    for bad in ("0.7.2", "0.7.1.1.1", "0.7.1-1", "0.7.10", ""):
+        try:
+            pack.version(cargo + f'\n[workspace.metadata.sunder]\nrelease = "{bad}"\n')
+        except SystemExit:
+            continue
+        raise AssertionError(f"accepted release {bad!r}")

@@ -1,6 +1,11 @@
-# What's new in Sunder 0.7.1
+# What's new in Sunder 0.7.1.1
 
-**New name.** NetSec is now called Sunder: app, installer, folders, GitHub repository and documents. Running the new setup replaces an installed NetSec 0.6.x or 0.7.0, keeps its language model, and the app carries your NetSec settings over to `%APPDATA%\Sunder` on first start. The notes below are the 0.7 notes, renamed.
+**Name changed from NetSec to Sunder.** The app, the installer, its folders, the GitHub repository and the documents now use the name Sunder. Running the new setup replaces an installed NetSec 0.6.x or 0.7.0 and keeps its language model. On first start, the app carries your NetSec settings over to `%APPDATA%\Sunder`.
+
+**A new app icon.** A white teddy face: one eye is a smooth swash S, the other a jagged crimson X. Sunder.exe and the installer carry it in every size Windows asks for, from 16 to 256 pixels, with separate small drawings for the title bar and taskbar.
+
+The rest of these notes are the 0.7 notes with the new name.
+
 Sunder is now a native Windows app, and it installs from a small online installer.
 
 - **A native app.** Sunder.exe draws its own window (Rust with egui on DirectX 12). The Electron shell and its built-in browser are gone. On the build PC (RTX 4050 laptop), the first frame appears 0.8 s after launch. Idle on Home, the app uses about 200 MB of private memory, or about 250 MB while the language-model offer is showing.
@@ -10,7 +15,7 @@ Sunder is now a native Windows app, and it installs from a small online installe
 
   The dark theme is now a titanium grey-black in both looks. A theme change spreads out from the theme button: as a soft gradient in Modern, as a circle in Legacy.
 - **Smoother page and theme changes.** The slowest frame when opening a page dropped from 16-24 ms to about 6.4 ms (Live) and from about 11 ms to about 4.4 ms (Settings). A theme change dropped from about 12 ms to 6-7 ms. These figures are CPU time per frame on the build PC, measured with the same scripted run before and after.
-- **An online installer.** Download only `Sunder-Setup-0.7.1.exe` (14 MB). It works like this:
+- **An online installer.** Download only `Sunder-Setup-0.7.1.1.exe` (14 MB). It works like this:
   - It downloads the app (878 MB in two parts) from this release, and resumes if the connection drops.
   - It checks each part and the whole download against SHA-256 values built into the installer. It then checks every unpacked file against the package's sealed file list.
   - It installs for your Windows account only, so it needs no administrator rights. The default folder is `%LOCALAPPDATA%\Programs\Sunder`.
@@ -19,10 +24,10 @@ Sunder is now a native Windows app, and it installs from a small online installe
 - **Upgrading from 0.6.x.** The installer finds a 0.6.x installed for your Windows account. It keeps that version's language model, so you do not download 2.5 GB again. It then removes the old version with its own uninstaller. Your settings in `%APPDATA%\Sunder` stay. If 0.6.x was installed for all users, uninstall it in Settings › Apps first.
 - **The language model is downloaded separately.** It is not part of the installer. On first start, Sunder offers to download it (2.5 GB, from the `language-pack-1` release). Without it, written explanations use labelled templates.
 
-To install without the installer downloading anything, put `Sunder-Setup-0.7.1.exe` and both `Sunder-0.7.1-x64.zip.00*` parts in one folder. Then run `Sunder-Setup-0.7.1.exe --source "<that folder>"`. The parts are still checked against the built-in SHA-256 values.
+To install without the installer downloading anything, put `Sunder-Setup-0.7.1.1.exe` and both `Sunder-0.7.1.1-x64.zip.00*` parts in one folder. Then run `Sunder-Setup-0.7.1.1.exe --source "<that folder>"`. The parts are still checked against the built-in SHA-256 values.
 
 Known limits:
-- The installer and the app are not code-signed. Windows SmartScreen may say "Windows protected your PC". Choose **More info**, then **Run anyway**. On PCs with Smart App Control turned on, Windows may block the installer. You can compare the files with `SHA256SUMS-0.7.1.txt`.
+- The installer and the app are not code-signed. Windows SmartScreen may say "Windows protected your PC". Choose **More info**, then **Run anyway**. On PCs with Smart App Control turned on, Windows may block the installer. You can compare the files with `SHA256SUMS-0.7.1.1.txt`.
 - Windows 10 or 11, 64-bit, is required.
 - In Modern, while the Glass slider is between Clear and Matte (the default), Sunder leaves its own window out of screen capture. Screenshots, recordings and screen sharing then show what is behind Sunder. Before sharing your screen, set Glass to Clear or Matte, or choose Legacy.
 - The installer no longer offers to download Npcap. For live packet-header mode, install Npcap yourself; the Live page links to npcap.com.

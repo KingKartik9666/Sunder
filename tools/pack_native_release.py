@@ -30,12 +30,24 @@ PART_BYTES = 512 * 1024 * 1024
 STAMP = (2026, 1, 1, 0, 0, 0)
 
 
-def version() -> str:
-    text = (ROOT / "rust/sunder/Cargo.toml").read_text(encoding="utf-8")
+def version(text: str | None = None) -> str:
+    """The release version: [workspace.metadata.sunder] release, else [workspace.package] version.
+
+    Cargo versions have three parts; the release may add a fourth (0.7.1 -> 0.7.1.1).
+    """
+    if text is None:
+        text = (ROOT / "rust/sunder/Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^\[workspace\.package\][^\[]*?^version\s*=\s*"([0-9.]+)"', text, re.M | re.S)
     if not match:
         raise SystemExit("rust/sunder/Cargo.toml has no [workspace.package] version")
-    return match.group(1)
+    cargo = match.group(1)
+    release = re.search(r'^\[workspace\.metadata\.sunder\][^\[]*?^release\s*=\s*"([^"]*)"', text, re.M | re.S)
+    if not release:
+        return cargo
+    value = release.group(1)
+    if not re.fullmatch(r"[0-9]+(\.[0-9]+){2,3}", value) or not (value == cargo or value.startswith(cargo + ".")):
+        raise SystemExit(f"[workspace.metadata.sunder] release {value!r} must be {cargo} or {cargo}.<n>")
+    return value
 
 
 def digest(path: Path) -> str:

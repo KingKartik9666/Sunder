@@ -1,4 +1,8 @@
+<img src="rust/sunder/crates/desktop/assets/icon.png" width="96" height="96" alt="Sunder app icon: a white teddy face with a swash S eye and a crimson X eye">
+
 # Sunder
+
+**Name changed from NetSec to Sunder** in 0.7.1.1, which also brings a new app icon. Releases up to 0.7.0 carry the old name.
 
 Current desktop: **`Sunder.exe`, a native Rust (egui) Windows app** with in-process native inference and ten visible models. The Electron shell and the React/TypeScript UI were removed in 0.7. See [the native application guide](docs/NATIVE_APP.md) for architecture, build and verification. Python sections below describe retained research and legacy workflows.
 
@@ -18,7 +22,7 @@ From the existing project environment in Windows PowerShell:
 
 For a source checkout, follow [the native application guide](docs/NATIVE_APP.md) to build Rust and stage the approved native model assets; Node.js is no longer needed. Python remains available for research, build helpers and the synthetic demo. The packaged desktop app includes its runtime and local model assets.
 
-Download `Sunder-Setup-0.7.1.exe` from [Sunder 0.7.1](https://github.com/KingKartik9666/Sunder/releases/tag/v0.7.1-windows) and run it. This small online installer downloads the app from the same release, checks it against SHA-256 values built into the installer, and installs it for your Windows account without administrator rights. Sunder was called NetSec until 0.7.1: the installer replaces a NetSec 0.6.x or 0.7.0 install, keeps its downloaded language model, and the app moves your NetSec settings folder over on first start. `SHA256SUMS-0.7.1.txt` lists the release files' digests. See [the update notes](docs/UPDATES_0.7.1.md). The installer and app are Windows x64 only and unsigned, so SmartScreen may warn.
+Download `Sunder-Setup-0.7.1.1.exe` from [Sunder 0.7.1.1](https://github.com/KingKartik9666/Sunder/releases/tag/v0.7.1.1-windows) and run it. This small online installer downloads the app from the same release, checks it against SHA-256 values built into the installer, and installs it for your Windows account without administrator rights. If NetSec 0.6.x or 0.7.0 is installed, the installer replaces it and keeps its downloaded language model; the app moves your NetSec settings folder over on first start. `SHA256SUMS-0.7.1.1.txt` lists the release files' digests. See [the update notes](docs/UPDATES_0.7.1.1.md). The installer and app are Windows x64 only and unsigned, so SmartScreen may warn.
 
 ## Use the app
 

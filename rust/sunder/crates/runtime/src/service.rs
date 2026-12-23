@@ -119,8 +119,22 @@ pub fn chat_send(app:&Arc<Application>,request:ChatMessage)->Result<Value,Failur
 }
 pub fn chat_reset(app:&Application,request:ChatReset)->Result<Value,Failure>{Ok(app.chat.get(&request.context_id)?.reset())}
 
+/// The release version people see (0.7.1.1): `[workspace.metadata.sunder] release` in rust/sunder/Cargo.toml,
+/// else the Cargo version. Cargo versions have three parts only.
+pub fn release_version()->&'static str{
+    const MANIFEST:&str=include_str!("../../../Cargo.toml");
+    let mut section=false;
+    for line in MANIFEST.lines().map(str::trim){
+        if line.starts_with('['){section=line=="[workspace.metadata.sunder]";continue;}
+        let value=line.strip_prefix("release").map(str::trim_start).and_then(|r|r.strip_prefix('=')).map(str::trim)
+            .and_then(|r|r.strip_prefix('"')).and_then(|r|r.strip_suffix('"'));
+        if let (true,Some(value))=(section,value){return value;}
+    }
+    env!("CARGO_PKG_VERSION")
+}
+
 pub fn settings(app:&Application)->Value{
-    json!({"application":"Sunder","version":env!("CARGO_PKG_VERSION"),"backend":"Rust","python_inference":false,"offline":true,"cpu_only":true,"retained_jobs":16,"max_rows":500,"max_csv_bytes":10485760,"language":app.llm.status(&app.root),"models":app.catalog.summaries().len(),"data_retention":"Session memory only; export is explicit","test_loaded":false})
+    json!({"application":"Sunder","version":release_version(),"backend":"Rust","python_inference":false,"offline":true,"cpu_only":true,"retained_jobs":16,"max_rows":500,"max_csv_bytes":10485760,"language":app.llm.status(&app.root),"models":app.catalog.summaries().len(),"data_retention":"Session memory only; export is explicit","test_loaded":false})
 }
 
 /// Ordered stop: refuse new work, cancel jobs, chat turns and live capture, stop the language server.
@@ -134,6 +148,11 @@ pub fn shutdown(app:&Application){
     fn app()->Arc<Application>{
         let root=PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..").canonicalize().unwrap();
         Application::open(root,crate::language::server::LlamaServer::unverified()).unwrap()
+    }
+    #[test]fn release_version_extends_the_cargo_version(){
+        let release=release_version();
+        assert!(release.split('.').count()<=4&&release.split('.').all(|p|!p.is_empty()&&p.bytes().all(|b|b.is_ascii_digit())),"{release}");
+        assert!(release==env!("CARGO_PKG_VERSION")||release.starts_with(concat!(env!("CARGO_PKG_VERSION"),".")),"{release}");
     }
     #[test]fn create_job_needs_exactly_one_input(){
         let app=app();

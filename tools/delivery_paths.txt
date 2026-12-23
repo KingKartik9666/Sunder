@@ -52,4 +52,4 @@ rust/sunder/crates/setup/
 tools/pack_native_release.py
 evaluation/test_pack_native_release.py
 docs/superpowers/specs/2026-12-17-setup-bootstrapper-design.md
-docs/UPDATES_0.7.1.md
+docs/UPDATES_0.7.1.1.md
