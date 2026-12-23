@@ -7,7 +7,7 @@
 # runtime_assets.json are local-only (not in Git) and are staged by tools/stage_native_app.py on the build PC.
 # For the same reason the installer is built there too: tools/build_native_desktop.py --installer packs the staged
 # app into Sunder-<version>-x64.zip.001... and builds Sunder-Setup-<version>.exe, which downloads and checks those
-# parts (docs/superpowers/specs/2026-12-17-setup-bootstrapper-design.md).
+# parts.
 name: Release build
 
 on:

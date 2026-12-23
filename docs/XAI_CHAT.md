@@ -189,7 +189,7 @@ ratings stay "pending human rater" until a non-technical reader fills them in.
 Measured on 2 Nov 2026 with the GPU otherwise idle: GPU first token p95 0.2 s, CPU
 in-order follow-ups p95 4.4 s. Over 60 cases, 55.8% of turns used some template
 fallback. Measured values are recorded in `artifacts/locked_explainer_20261031/changes.md`
-(Task 7) and the dated entry in `docs/PROJECT_CONTEXT.md`.
+(Task 7).
 
 Hardware used for these measurements: Core i7-13620H, about 15.7 GiB RAM and an
 RTX 4050 Laptop GPU with about 6 GiB VRAM shared with research training jobs. The

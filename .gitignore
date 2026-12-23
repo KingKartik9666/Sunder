@@ -59,3 +59,16 @@ dist/
 /logs/
 *.log
 .claude/settings.local.json
+
+# Internal documents are not published: research, study, context, resume, prompt and process records.
+docs/superpowers/
+docs/delivery/
+docs/final_phase_submission*/
+docs/*CONTEXT*.md
+docs/*RESUME*.md
+docs/*PROMPT*.md
+docs/*STUDY*.md
+docs/*RESEARCH*.md
+docs/PARTIAL_*.md
+imdai-analysis.json
+

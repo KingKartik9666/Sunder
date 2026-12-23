@@ -112,8 +112,7 @@ optional) and an Apps & features entry. `uninstall.exe --uninstall` removes it
 again; settings in `%APPDATA%\Sunder` stay unless the person ticks the box to
 remove them. The installer links the vcruntime statically (only the Windows UCRT
 is imported), so it needs no Visual C++ Redistributable. Unattended use:
-`--quiet`, `--dir <path>`, `--no-desktop-shortcut`, `--log <file>`. Design:
-`docs/superpowers/specs/2026-12-17-setup-bootstrapper-design.md`.
+`--quiet`, `--dir <path>`, `--no-desktop-shortcut`, `--log <file>`.
 
 The installed application does not require Node, Python, Rust or credentials.
 `experiment.build_desktop` is the legacy Python freeze path, not this release's
