@@ -21,7 +21,7 @@ Sunder is now a native Windows app, and it installs from a small online installe
   - It installs for your Windows account only, so it needs no administrator rights. The default folder is `%LOCALAPPDATA%\Programs\Sunder`.
   - It adds a Start menu shortcut (a desktop shortcut is optional) and an entry in Settings › Apps, where you can uninstall Sunder again.
   - It does not need the Visual C++ Redistributable.
-- **Upgrading from 0.6.x.** The installer finds a 0.6.x installed for your Windows account. It keeps that version's language model, so you do not download 2.5 GB again. It then removes the old version with its own uninstaller. Your settings in `%APPDATA%\Sunder` stay. If 0.6.x was installed for all users, uninstall it in Settings › Apps first.
+- **Upgrading from 0.6.x.** The installer finds a 0.6.x installed for your Windows account. It keeps that version's language model, so you do not download 2.5 GB again. It then removes the old version with its own uninstaller. Your settings stay: on first start the app moves them from `%APPDATA%\NetSec` to `%APPDATA%\Sunder`. If 0.6.x was installed for all users, uninstall it in Settings › Apps first.
 - **The language model is downloaded separately.** It is not part of the installer. On first start, Sunder offers to download it (2.5 GB, from the `language-pack-1` release). Without it, written explanations use labelled templates.
 
 To install without the installer downloading anything, put `Sunder-Setup-0.7.1.1.exe` and both `Sunder-0.7.1.1-x64.zip.00*` parts in one folder. Then run `Sunder-Setup-0.7.1.1.exe --source "<that folder>"`. The parts are still checked against the built-in SHA-256 values.

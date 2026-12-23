@@ -27,7 +27,7 @@ use windows_sys::Win32::{
 pub const UNINSTALL_ROOT: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
 pub const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Sunder";
 const OLD_UNINSTALLER: &str = "Uninstall NetSec.exe";
-/// The product was called NetSec until 0.7.1; its own 0.7.0 setup registered `NetSec` with an `uninstall.exe`.
+/// The product was called NetSec until 0.7.1.1; its own 0.7.0 setup registered `NetSec` with an `uninstall.exe`.
 const LEGACY_KEY: &str = "NetSec";
 const LEGACY_UNINSTALLER: &str = "uninstall.exe";
 
