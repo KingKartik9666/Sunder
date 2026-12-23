@@ -1,4 +1,4 @@
-use netsec_capture_spike::{Error, replay};
+use sunder_capture_spike::{Error, replay};
 use serde_json::json;
 use std::{env, io::Write};
 
@@ -8,7 +8,7 @@ fn run() -> Result<serde_json::Value, Error> {
         Some("probe") if args.len() == 1 || (args.len() == 2 && args[1] == "--simulate-missing-driver") => {
             #[cfg(windows)]
             {
-                use netsec_capture_spike::windows_adapter;
+                use sunder_capture_spike::windows_adapter;
                 let start = std::time::Instant::now();
                 let adapters = windows_adapter::adapters()?;
                 let adapter_ms = start.elapsed().as_secs_f64() * 1000.0;
@@ -28,7 +28,7 @@ fn run() -> Result<serde_json::Value, Error> {
             { Err(Error::Invalid("Windows enumeration not executed on this platform".into())) }
         }
         Some("replay") if args.len() == 3 => replay::golden(&args[1], &args[2]),
-        _ => Err(Error::Invalid("Usage: netsec-capture-spike probe [--simulate-missing-driver] | replay <pcap> <windows.json>".into())),
+        _ => Err(Error::Invalid("Usage: sunder-capture-spike probe [--simulate-missing-driver] | replay <pcap> <windows.json>".into())),
     }
 }
 

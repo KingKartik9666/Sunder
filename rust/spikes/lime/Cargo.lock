@@ -213,10 +213,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "netsec-lime-spike"
+name = "sunder-lime-spike"
 version = "0.1.0"
 dependencies = [
- "netsec-xgboost-spike",
+ "sunder-xgboost-spike",
  "rand",
  "rand_chacha",
  "serde",
@@ -228,7 +228,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "netsec-xgboost-spike"
+name = "sunder-xgboost-spike"
 version = "0.1.0"
 dependencies = [
  "anyhow",

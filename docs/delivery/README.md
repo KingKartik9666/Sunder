@@ -1,4 +1,4 @@
-# NetSec Stage 0 delivery baseline
+# Sunder Stage 0 delivery baseline
 
 20 October 2026. This is the requested baseline, distribution feasibility, risk-ranked backlog and proposed first migration slice. It is not a production release or an authorization to install/publish. Current app/research source, checkpoints and sealed fixtures were not changed.
 

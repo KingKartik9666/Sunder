@@ -12,7 +12,7 @@ def main():
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("port must be between 1024 and 65535")
-    binary = ROOT / "rust/netsec/target/release/netsec-runtime.exe"
+    binary = ROOT / "rust/sunder/target/release/sunder-runtime.exe"
     if not binary.is_file():
         parser.error("Build the Rust runtime first; see docs/NATIVE_APP.md")
     return subprocess.call([str(binary), "--root", str(ROOT), "--port", str(args.port), "--browser"], cwd=ROOT)

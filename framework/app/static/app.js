@@ -401,7 +401,7 @@
     try {
       const report = await api("/api/live/report");
       if (generation !== state.liveGeneration || !state.live?.running || state.live.error) return;
-      downloadJson({...report, displayed_multiclass_observation: displayedObservation, selected_evidence_explanations: extras}, "netsec-live-report.json");
+      downloadJson({...report, displayed_multiclass_observation: displayedObservation, selected_evidence_explanations: extras}, "sunder-live-report.json");
       $("activity-status").textContent = "Live report exported with observation provenance and available explanations.";
     } catch (error) {if (generation === state.liveGeneration) showError(error.message);}
     finally {state.exportingLive = false; refreshLiveControls();}
@@ -422,7 +422,7 @@
       const csv = await response.blob();
       if (generation !== state.liveGeneration || !state.live?.running || state.live.error) return;
       const url = URL.createObjectURL(csv);
-      const link = node("a"); link.href = url; link.download = `netsec-live-${observation.observation_id}.csv`;
+      const link = node("a"); link.href = url; link.download = `sunder-live-${observation.observation_id}.csv`;
       document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       $("activity-status").textContent = "Downloaded the selected live observation with all 170 CSV columns. Unavailable values are empty.";
     } catch (error) {if (generation === state.liveGeneration) showError(error.message);}
@@ -1015,7 +1015,7 @@
   $("upload-button").addEventListener("click", upload);
   $("download-report").addEventListener("click", () => {
     if (!state.report) return;
-    downloadJson({...state.report, selected_evidence_explanations: exportedInsights()}, "netsec-analysis.json");
+    downloadJson({...state.report, selected_evidence_explanations: exportedInsights()}, "sunder-analysis.json");
   });
   $("download-live-report").addEventListener("click", exportLive);
   $("download-live-csv").addEventListener("click", exportLiveCsv);
@@ -1059,7 +1059,7 @@
     refreshControls();
     // An unavailable detector is local to its analysis capability. The service,
     // navigation, model research and independent monitoring remain operational.
-    window.netsecUI?.setState(null);
+    window.sunderUI?.setState(null);
     pollLive();
   }
   changeInputMode(["live", "sample", "upload"].indexOf(state.inputMode));

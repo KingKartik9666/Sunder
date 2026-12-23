@@ -18,7 +18,7 @@ checked sentence, must appear within 15 s. The full answer may take longer.
 | Model | 4B. Primary: Qwen3-4B-Instruct-2507 Q4_K_M (Apache-2.0, non-thinking, text-only, 2,497,281,120 bytes, SHA-256 `3605803b…e597`, unsloth revision `a06e946b…74c9`). Alternative: NVIDIA Nemotron 3 Nano 4B Q4_K_M |
 | Device | GPU first via a CUDA build of llama.cpp b11564, with the existing CPU build as fallback. This changes the CPU-only app default for language only; detectors stay on CPU |
 | Latency | First token within 15 s (owner clarification, 31 Oct). Full answer: hard cap 60 s. GPU target for the first checked sentence: about 2–3 s |
-| Prompt framing | The model is told it is NetSec's XAI-to-English explainer. Its task is to explain why the ML model chose this one class out of its N classes (77 for the current catalog), using only the evidence |
+| Prompt framing | The model is told it is Sunder's XAI-to-English explainer. Its task is to explain why the ML model chose this one class out of its N classes (77 for the current catalog), using only the evidence |
 
 ## Request flow
 
@@ -51,7 +51,7 @@ checked sentence, must appear within 15 s. The full answer may take longer.
 
 ## Prompt framing
 
-The system prompt gives the model one job: it is NetSec's XAI-to-English
+The system prompt gives the model one job: it is Sunder's XAI-to-English
 explainer, and it must explain to a non-technical administrator why the ML model
 chose this one class out of its N possible classes. It works from the evidence
 packet alone: the predicted class, how confident the model was, which runner-up

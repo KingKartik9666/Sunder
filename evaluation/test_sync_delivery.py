@@ -78,7 +78,7 @@ def test_requested_paths_must_be_inside_the_allowlist(layout):
 
 
 @pytest.mark.parametrize("entry", ["artifacts/llm/model.json", "data/x.txt", "dataset/demo/", ".tools/wip/a.rs",
-                                   "rust/netsec/target/release/NetSec.exe", "crates/app/target/", "external/HEM/",
+                                   "rust/sunder/target/release/Sunder.exe", "crates/app/target/", "external/HEM/",
                                    "models/m.gguf", "fixtures/m.ubj", "logs/run.log", ".env", "config/.env.local",
                                    "net/capture.pcapng", "keys/server.pem", "src/settings.local.json"])
 def test_forbidden_allowlist_entries_are_refused(layout, entry):
@@ -91,7 +91,7 @@ def test_forbidden_allowlist_entries_are_refused(layout, entry):
 
 def test_forbidden_reason_keeps_source_folders_named_data():
     assert forbidden_reason(PurePosixPath("framework/data/loader.py")) is None
-    assert forbidden_reason(PurePosixPath("rust/netsec/crates/runtime/src/language/testdata/a.json")) is None
+    assert forbidden_reason(PurePosixPath("rust/sunder/crates/runtime/src/language/testdata/a.json")) is None
     assert forbidden_reason(PurePosixPath(".env.example")) is None
     assert forbidden_reason(PurePosixPath("Artifacts/x.json")) == "under artifacts/"
     assert forbidden_reason(PurePosixPath("crates/app/TARGET/x.rs")) == "contains target/"

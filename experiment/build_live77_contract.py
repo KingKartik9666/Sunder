@@ -30,7 +30,7 @@ P = {
     "decisions": f"{APP}/live77_decisions.json", "plan": f"{APP}/live77_integration_plan.json",
     "checks": f"{APP}/live77_convention_checks.json", "check_script": "experiment/check_live77_conventions.py",
     "builder": "experiment/build_live77_contract.py",
-    "rust_ports": "rust/netsec/crates/runtime/src/live/port_features.json",
+    "rust_ports": "rust/sunder/crates/runtime/src/live/port_features.json",
 }
 CAVEAT = re.compile(r"unverif|untested|provisional|limitation|caveat|experimental|accuracy_verified|not[ _-]?verified"
                     r"|unvalidated", re.I)  # Live.tsx caveat filter (Live.tsx:12); the provenance text must survive it

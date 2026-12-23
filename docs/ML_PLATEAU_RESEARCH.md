@@ -6,10 +6,10 @@ This is a separate study of the existing 655-feature models. The active
 
 ## Evidence and acceptance criteria
 
-The starting evidence is the independent NetSec audit, checked against source
+The starting evidence is the independent Sunder audit, checked against source
 and artifacts in `artifacts/audit_verification_20261029/REPORT.md`, together with
 the exhaustive catalogue in `artifacts/feature_audit_20261027/`. The external
-reports were read earlier in this chat; their original `K:/NetSec_Audit` paths
+reports were read earlier in this chat; their original `K:/Sunder_Audit` paths
 were unavailable when this implementation resumed. The preserved verification
 report and its historical report hashes remain available. Do not claim a fresh
 hash check of those now-unavailable external documents.

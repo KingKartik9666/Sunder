@@ -1,23 +1,23 @@
-# NetSec native Windows app Implementation Plan
+# Sunder native Windows app Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the Electron shell and React UI with one native Rust executable (`NetSec.exe`, egui) that hosts the NetSec runtime in-process, keeps every page, and adds the boot screen with the resumable language-pack download.
+**Goal:** Replace the Electron shell and React UI with one native Rust executable (`Sunder.exe`, egui) that hosts the Sunder runtime in-process, keeps every page, and adds the boot screen with the resumable language-pack download.
 
-**Architecture:** `netsec-runtime` gains a transport-free `service` module; `transport.rs` and the new `netsec-desktop` crate both call it. The desktop crate owns a tokio runtime, runs runtime calls on worker threads, and draws every screen with egui. The language-pack downloader is a Rust port of `framework/app/desktop/language-pack.cjs`.
+**Architecture:** `sunder-runtime` gains a transport-free `service` module; `transport.rs` and the new `sunder-desktop` crate both call it. The desktop crate owns a tokio runtime, runs runtime calls on worker threads, and draws every screen with egui. The language-pack downloader is a Rust port of `framework/app/desktop/language-pack.cjs`.
 
 **Tech Stack:** Rust 1.99 MSVC, eframe/egui 0.38 (wgpu), ureq 3 (HTTPS), rfd 0.18 (file dialogs), sha2, serde_json, windows-sys 0.59.
 
 **Spec:** `docs/superpowers/specs/2026-12-15-native-gui-design.md`
 
-**Execution note:** No Git at the project root, so "commit" steps are replaced by "run the crate's tests". Build with `. .tools\msvc-env.ps1` then `& $cargo ...` from `rust/netsec` (sets MSVC and `CARGO_HOME=.tools\cargo`).
+**Execution note:** No Git at the project root, so "commit" steps are replaced by "run the crate's tests". Build with `. .tools\msvc-env.ps1` then `& $cargo ...` from `rust/sunder` (sets MSVC and `CARGO_HOME=.tools\cargo`).
 
 ## Global Constraints
 
 - No Node, Electron, Chromium, WebView2 or HTML at run time.
 - Downloads and caches stay inside `K:\IMDAI Project` (`CARGO_HOME=.tools\cargo`).
 - The executable handles `--predict-worker` before any window, single-instance or job-object code (`analysis.rs` re-runs `current_exe()`).
-- Data folder `%APPDATA%\NetSec`: `usage.json`, `preferences.json`, `language-pack.json` (same names and shapes as Electron).
+- Data folder `%APPDATA%\Sunder`: `usage.json`, `preferences.json`, `language-pack.json` (same names and shapes as Electron).
 - Copy, labels and caveats come verbatim from the React sources; owner rules: monitoring never starts on page load, no substitute prediction is shown, caveat filter with model label and provenance exempt, 0.2 "Unfamiliar traffic" floor, XAI required before plain English, chat and jobs cancelled when the user leaves.
 - Language-pack hosts: `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`; retry delays 2, 5, 10, 20, 30, 60 s; at most 16 parts; 3 verify rounds; 64 MiB disk margin.
 - Boot steps in order: `workspace` Workspace settings, `runtime` Runtime files, `pack` Language pack, `engine` Analysis engine, `interface` Workspace interface; minimum 1200 ms.
@@ -36,11 +36,11 @@
 ### Task 1: Runtime service layer
 
 **Files:**
-- Create: `rust/netsec/crates/runtime/src/service.rs`
-- Modify: `rust/netsec/crates/runtime/src/lib.rs` (add `pub mod service;`), `transport.rs` (handlers delegate)
+- Create: `rust/sunder/crates/runtime/src/service.rs`
+- Modify: `rust/sunder/crates/runtime/src/lib.rs` (add `pub mod service;`), `transport.rs` (handlers delegate)
 
 **Interfaces:**
-- Produces (all `pub`, in `netsec_runtime::service`):
+- Produces (all `pub`, in `sunder_runtime::service`):
   - `struct Failure { pub status: u16, pub message: String }`, `impl From<String> for Failure` (status 400).
   - Request types moved from transport with `pub` fields and the same serde attributes: `JobRequest`, `EvidenceRequest`, `LiveStart`, `LiveEnglish`, `ChatMessage`, `ChatReset`.
   - `fn create_job(app:&Arc<Application>, r:JobRequest)->Result<Value,Failure>` (must run inside a tokio runtime context; enqueues).
@@ -51,29 +51,29 @@
   - `fn settings(app:&Application)->Value`, `fn shutdown(app:&Application)` (stopping flag, cancel jobs, chat, live, llm, notify).
 
 - [ ] Step 1: tests in `service.rs`: `create_job_needs_exactly_one_input` (no input and two inputs → status 400, message "Supply exactly one sample, prepared row batch or CSV"); `unknown_mode_is_rejected` ("Unknown analysis mode"); `settings_reports_native_backend` (`settings(&app)["backend"]=="Rust"`, `["max_rows"]==500`). Use `Application::open(root, LlamaServer::unverified())` as the transport test does.
-- [ ] Step 2: run `cargo test -p netsec-runtime --lib service::` → fails (module missing).
+- [ ] Step 2: run `cargo test -p sunder-runtime --lib service::` → fails (module missing).
 - [ ] Step 3: move the handler bodies into `service.rs`; transport handlers become `payload → service::fn → Json` (`explain`/`english`/`live_english` wrapped in `spawn_blocking`). HTTP status from `Failure.status`.
-- [ ] Step 4: `cargo test -p netsec-runtime --lib` → all pass (including `transport::tests::events_route_is_protected_and_streams`).
+- [ ] Step 4: `cargo test -p sunder-runtime --lib` → all pass (including `transport::tests::events_route_is_protected_and_streams`).
 
 ### Task 2: Desktop crate skeleton, paths, launch counter, preferences
 
 **Files:**
-- Create: `rust/netsec/crates/desktop/Cargo.toml` (package `netsec-desktop`, bin name `NetSec`), `src/main.rs`, `src/paths.rs`, `src/usage.rs`, `src/prefs.rs`, `src/platform.rs`
+- Create: `rust/sunder/crates/desktop/Cargo.toml` (package `sunder-desktop`, bin name `Sunder`), `src/main.rs`, `src/paths.rs`, `src/usage.rs`, `src/prefs.rs`, `src/platform.rs`
 
 **Interfaces:**
-- `paths::runtime_root()->Result<PathBuf,String>`: `NETSEC_ROOT`, else parent of the exe's `bin` folder when it holds `runtime_assets.json`, else the first ancestor of the exe holding `runtime_assets.json` and `rust/netsec`.
-- `paths::data_dir()->PathBuf`: `%APPDATA%\NetSec`.
+- `paths::runtime_root()->Result<PathBuf,String>`: `SUNDER_ROOT`, else parent of the exe's `bin` folder when it holds `runtime_assets.json`, else the first ancestor of the exe holding `runtime_assets.json` and `rust/sunder`.
+- `paths::data_dir()->PathBuf`: `%APPDATA%\Sunder`.
 - `usage::Usage{launches:u64, first_launch:Option<String>, last_launch:Option<String>}` (serde, same JSON keys); `usage::read(dir)->Usage`; `usage::record_launch(dir, now:&str)->Usage` (never fails).
 - `prefs::Theme{System,Light,Dark}`; `prefs::load(dir)->Theme`; `prefs::save(dir,Theme)->bool` (keeps other keys, atomic).
-- `platform::single_instance()->bool` (named mutex `Local\NetSec.Desktop`; false when another instance holds it, after finding and restoring its window by title "NetSec"); `platform::on_battery()->bool`; `platform::animations_enabled()->bool` (`SPI_GETCLIENTAREAANIMATION`); `platform::open_url(url)` only for `https://github.com/` and `https://npcap.com/` prefixes.
-- `main`: `--predict-worker` → `netsec_runtime::analysis::worker`; then `process_tree::own_descendants()`; then single instance; then eframe.
+- `platform::single_instance()->bool` (named mutex `Local\Sunder.Desktop`; false when another instance holds it, after finding and restoring its window by title "Sunder"); `platform::on_battery()->bool`; `platform::animations_enabled()->bool` (`SPI_GETCLIENTAREAANIMATION`); `platform::open_url(url)` only for `https://github.com/` and `https://npcap.com/` prefixes.
+- `main`: `--predict-worker` → `sunder_runtime::analysis::worker`; then `process_tree::own_descendants()`; then single instance; then eframe.
 
 - [ ] Step 1: tests: `usage::first_launch_counts_one` (fresh dir → launches 1, first==last), `usage::counts_up_and_keeps_first`, `usage::corrupt_file_restarts_count`; `prefs::round_trip_keeps_other_keys`; `paths::bin_parent_is_root` (temp dir with `bin/` and `runtime_assets.json`).
-- [ ] Step 2: run → fail. Step 3: implement. Step 4: `cargo test -p netsec-desktop` → pass; `cargo build -p netsec-desktop` links.
+- [ ] Step 2: run → fail. Step 3: implement. Step 4: `cargo test -p sunder-desktop` → pass; `cargo build -p sunder-desktop` links.
 
 ### Task 3: Language pack (port of `language-pack.cjs`)
 
-**Files:** Create `rust/netsec/crates/desktop/src/pack.rs` (+ `src/pack/tests.rs` with a test HTTP server).
+**Files:** Create `rust/sunder/crates/desktop/src/pack.rs` (+ `src/pack/tests.rs` with a test HTTP server).
 
 **Interfaces:**
 - `Status{Checking,Verifying,Installed,Missing,Damaged,Partial,Downloading,Retrying,Paused,Failed,Unavailable}`, `Intent{Download,Paused}`.
@@ -84,7 +84,7 @@
 - Rules exactly as the spec's "Language pack rules".
 
 - [ ] Step 1: port the ten Node tests (`E/tests/language-pack.test.cjs`) as Rust tests with the same names in snake_case: downloads_parts, resumes_with_range, close_and_resume, pause_is_remembered, ignored_range_restarts_part, digest_failure_refetches_part, deleted_and_damaged, not_found_and_foreign_host, manifest_validation; the counter test already lives in Task 2.
-- [ ] Step 2: run → fail. Step 3: implement with `ureq` (redirects followed, final URL host checked), `sha2`, `GetDiskFreeSpaceExW`. Step 4: `cargo test -p netsec-desktop pack` → pass.
+- [ ] Step 2: run → fail. Step 3: implement with `ureq` (redirects followed, final URL host checked), `sha2`, `GetDiskFreeSpaceExW`. Step 4: `cargo test -p sunder-desktop pack` → pass.
 
 ### Task 4: Shell: theme, bridge, boot screen, error and exit screens, navigation
 
@@ -98,7 +98,7 @@
 - `boot::Boot` state machine per the spec; `boot::Outcome{Ready(Bridge), Failed(String)}`.
 
 - [ ] Step 1: tests: `boot::missing_runtime_reports_error` (empty temp root → Failed with "runtime files are missing"), `boot::steps_in_order`, `theme::contrast_ok` (text on background ≥ 4.5:1 both themes).
-- [ ] Step 2: run → fail. Step 3: implement; boot visuals: orbit, progress ring with percent, step list, pack panel (segment per part, GB, MB/s, ETA, Download/Pause/Resume/Retry/Continue without assistant/Open GitHub), rotating tips, error screen "A pause in the signal." with Try again, exit confirmation while work runs. Step 4: tests pass; `cargo run -p netsec-desktop` shows boot then the Home stub.
+- [ ] Step 2: run → fail. Step 3: implement; boot visuals: orbit, progress ring with percent, step list, pack panel (segment per part, GB, MB/s, ETA, Download/Pause/Resume/Retry/Continue without assistant/Open GitHub), rotating tips, error screen "A pause in the signal." with Try again, exit confirmation while work runs. Step 4: tests pass; `cargo run -p sunder-desktop` shows boot then the Home stub.
 
 ### Task 5: CSV analysis page (perspective, input, results, evidence)
 
@@ -122,7 +122,7 @@
 
 **Files:** `tools/stage_native_app.py`.
 
-- [ ] Stage `rust/netsec/target/release/NetSec.exe` as `bin/NetSec.exe`; drop `web/dist` and react licences; `VCREDIST_ROOT` from `.tools\BuildTools\VC\Redist\MSVC\<ver>\x64\Microsoft.VC143.CRT`.
-- [ ] `cargo test --workspace`, release build, stage, run `package_root\bin\NetSec.exe`: boot, pack panel with the model absent, Home, four samples through analysis, evidence, Settings; second launch focuses the first window; close during a job asks for confirmation.
+- [ ] Stage `rust/sunder/target/release/Sunder.exe` as `bin/Sunder.exe`; drop `web/dist` and react licences; `VCREDIST_ROOT` from `.tools\BuildTools\VC\Redist\MSVC\<ver>\x64\Microsoft.VC143.CRT`.
+- [ ] `cargo test --workspace`, release build, stage, run `package_root\bin\Sunder.exe`: boot, pack panel with the model absent, Home, four samples through analysis, evidence, Settings; second launch focuses the first window; close during a job asks for confirmation.
 - [ ] Project checks: default demo, four samples, `.venv/Scripts/python.exe -m pytest evaluation -v`; explainer safety tests (runtime `language::` tests, red-team replay).
 - [ ] Review workflow over the new code (correctness, security of the downloader and external links, accessibility).

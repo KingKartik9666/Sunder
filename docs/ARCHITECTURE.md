@@ -1,6 +1,6 @@
 # Architecture
 
-> Current desktop (NetSec 0.7, December 2026): `NetSec.exe`, one native Rust (egui) Windows app that runs native inference across ten visible models in-process. The Electron shell and the React/TypeScript UI were removed in 0.7. [NATIVE_APP.md](NATIVE_APP.md) supersedes historical Electron, Python-service, Tauri and four-model delivery directions below. Research workflows remain separate.
+> Current desktop (Sunder 0.7, December 2026): `Sunder.exe`, one native Rust (egui) Windows app that runs native inference across ten visible models in-process. The Electron shell and the React/TypeScript UI were removed in 0.7. [NATIVE_APP.md](NATIVE_APP.md) supersedes historical Electron, Python-service, Tauri and four-model delivery directions below. Research workflows remain separate.
 
 The framework separates observation, detection, explainability and language generation. The current desktop is a local research tool, with distinct real-data and synthetic paths. Read the historical research direction in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md); the boundaries below describe current source.
 
@@ -8,15 +8,15 @@ The framework separates observation, detection, explainability and language gene
 
 ```text
 run_desktop.py (developer launcher) or the installed app
-→ NetSec.exe (rust/netsec/crates/desktop, egui)
-→ netsec-runtime in-process (crates/runtime/src/service.rs)
-→ isolated native prediction workers (NetSec.exe --predict-worker)
+→ Sunder.exe (rust/sunder/crates/desktop, egui)
+→ sunder-runtime in-process (crates/runtime/src/service.rs)
+→ isolated native prediction workers (Sunder.exe --predict-worker)
    and the optional local llama-server for plain English
 ```
 
-`NetSec.exe` draws its own frameless window and calls the runtime directly: there is no web view, Node.js, Electron or loopback HTTP between the window and the analysis code. The Electron shell and the React/TypeScript renderer were removed in NetSec 0.7 and remain in the Git history. See [NATIVE_APP.md](NATIVE_APP.md).
+`Sunder.exe` draws its own frameless window and calls the runtime directly: there is no web view, Node.js, Electron or loopback HTTP between the window and the analysis code. The Electron shell and the React/TypeScript renderer were removed in Sunder 0.7 and remain in the Git history. See [NATIVE_APP.md](NATIVE_APP.md).
 
-The rest of this section describes the retained legacy Python app. `framework/app/desktop_backend.py`, the service the Python-era Electron desktop (NetSec 0.3) launched, binds an ephemeral loopback port, reports readiness, serves requests and stops the monitor/server on shutdown or parent-input EOF. No observation, retraining or language generation starts automatically.
+The rest of this section describes the retained legacy Python app. `framework/app/desktop_backend.py`, the service the Python-era Electron desktop (Sunder 0.3) launched, binds an ephemeral loopback port, reports readiness, serves requests and stops the monitor/server on shutdown or parent-input EOF. No observation, retraining or language generation starts automatically.
 
 `framework/app/server.py` bounds requests to 10 MB, validates local host/origin, uses no debug mode and keeps uploads in memory. `run_app.py` is the optional developer/browser launcher using the same app on a chosen fixed port, without the desktop session token.
 
@@ -27,7 +27,7 @@ exit surfaces cover initialization, missing pages and session closure. API error
 remain JSON; recoverable input errors remain in the workspace. Exit cancellation
 preserves current evidence; confirmed desktop exit stops the owned service.
 
-The Electron window chrome, preload bridge and startup shell that earlier versions of this page described were removed with the Electron shell in 0.7; `NetSec.exe` draws its own chrome (`crates/desktop/src/chrome.rs`). Browser mode of the legacy Python app uses the same app surfaces within the tab and retains browser-owned chrome.
+The Electron window chrome, preload bridge and startup shell that earlier versions of this page described were removed with the Electron shell in 0.7; `Sunder.exe` draws its own chrome (`crates/desktop/src/chrome.rs`). Browser mode of the legacy Python app uses the same app surfaces within the tab and retains browser-owned chrome.
 
 The Electron NSIS and AppImage package configuration went with the shell in 0.7. Earlier Windows NSIS releases keep their own build/runtime verification records; native staging is described in [NATIVE_APP.md](NATIVE_APP.md). See [APP.md](APP.md).
 

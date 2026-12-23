@@ -1,6 +1,10 @@
-# NetSec
+<img src="rust/sunder/crates/desktop/assets/icon.png" width="96" height="96" alt="Sunder app icon: a white teddy face with a swash S eye and a crimson X eye">
 
-Current desktop: **`NetSec.exe`, a native Rust (egui) Windows app** with in-process native inference and ten visible models. The Electron shell and the React/TypeScript UI were removed in 0.7. See [the native application guide](docs/NATIVE_APP.md) for architecture, build and verification. Python sections below describe retained research and legacy workflows.
+# Sunder
+
+**Name changed from NetSec to Sunder** in 0.7.1.1, which also brings a new app icon. Releases up to 0.7.0 carry the old name.
+
+Current desktop: **`Sunder.exe`, a native Rust (egui) Windows app** with in-process native inference and ten visible models. The Electron shell and the React/TypeScript UI were removed in 0.7. See [the native application guide](docs/NATIVE_APP.md) for architecture, build and verification. Python sections below describe retained research and legacy workflows.
 
 A local desktop research app for **PC traffic observation → model prediction → explainable evidence → optional language explanation**.
 
@@ -14,11 +18,11 @@ From the existing project environment in Windows PowerShell:
 .\.venv\Scripts\python.exe run_desktop.py
 ```
 
-`NetSec.exe` draws its own window and runs the native Rust analysis runtime in-process; its native workers close with the window. No browser address, API key or GPU is needed.
+`Sunder.exe` draws its own window and runs the native Rust analysis runtime in-process; its native workers close with the window. No browser address, API key or GPU is needed.
 
 For a source checkout, follow [the native application guide](docs/NATIVE_APP.md) to build Rust and stage the approved native model assets; Node.js is no longer needed. Python remains available for research, build helpers and the synthetic demo. The packaged desktop app includes its runtime and local model assets.
 
-Download `NetSec-Setup-0.7.0.exe` from [NetSec 0.7.0](https://github.com/KingKartik9666/NetSec/releases/tag/v0.7.0-windows) and run it. This small online installer downloads the app from the same release, checks it against SHA-256 values built into the installer, and installs it for your Windows account without administrator rights. It replaces a 0.6.x install and keeps its downloaded language model. `SHA256SUMS-0.7.0.txt` lists the release files' digests. See [the update notes](docs/UPDATES_0.7.0.md). The installer and app are Windows x64 only and unsigned, so SmartScreen may warn.
+Download `Sunder-Setup-0.7.1.1.exe` from [Sunder 0.7.1.1](https://github.com/KingKartik9666/Sunder/releases/tag/v0.7.1.1-windows) and run it. This small online installer downloads the app from the same release, checks it against SHA-256 values built into the installer, and installs it for your Windows account without administrator rights. If NetSec 0.6.x or 0.7.0 is installed, the installer replaces it and keeps its downloaded language model; the app moves your NetSec settings folder over on first start. `SHA256SUMS-0.7.1.1.txt` lists the release files' digests. See [the update notes](docs/UPDATES_0.7.1.1.md). The installer and app are Windows x64 only and unsigned, so SmartScreen may warn.
 
 ## Use the app
 
@@ -27,7 +31,7 @@ Download `NetSec-Setup-0.7.0.exe` from [NetSec 0.7.0](https://github.com/KingKar
 - **CSV analysis:** analyze up to 500 compatible rows / 10 MB; download an example first. Recognized partial columns are accepted, blanks remain missing and genuine zeros stay zero. Custom feature combinations are marked unvalidated. Unrelated schemas and arbitrary PCAPs are not compatible CSV inputs.
 - **Explanation:** inspect signed TreeSHAP, request LIME and global model statistics, or explicitly ask the local Qwen model to describe the supplied evidence. Generated wording can be wrong; verify it against the actual evidence.
 
-Npcap is a separately licensed driver. NetSec does not install it; install it yourself for packet mode (the Live page links to npcap.com). See [live monitoring](docs/LIVE_MONITORING.md).
+Npcap is a separately licensed driver. Sunder does not install it; install it yourself for packet mode (the Live page links to npcap.com). See [live monitoring](docs/LIVE_MONITORING.md).
 
 ## Research status
 

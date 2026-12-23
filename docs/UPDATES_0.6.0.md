@@ -1,4 +1,4 @@
-# What's new in NetSec 0.6.0
+# What's new in Sunder 0.6.0
 
 A new look, explanations in plain English through a chat, and ping sweeps now reported as recon scans.
 

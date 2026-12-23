@@ -1,24 +1,24 @@
 # Explicit, reviewed allowlist for tools/sync_delivery.py: workspace paths that may be copied into the
-# source-delivery checkout (artifacts/github_delivery/NetSec). One POSIX path per line, relative to the
+# source-delivery checkout (artifacts/github_delivery/Sunder). One POSIX path per line, relative to the
 # project root; a trailing "/" copies a directory recursively. Never list artifacts/, data, models, .tools,
 # target/ or secrets: the script refuses them anyway. Review every addition before syncing.
 
 # Native desktop app (Rust + egui), 15-16 Dec 2026: the new crate and the workspace lock that adds it.
-rust/netsec/Cargo.toml
-rust/netsec/Cargo.lock
-rust/netsec/rust-toolchain.toml
-rust/netsec/crates/desktop/
+rust/sunder/Cargo.toml
+rust/sunder/Cargo.lock
+rust/sunder/rust-toolchain.toml
+rust/sunder/crates/desktop/
 
 # Runtime changes the desktop app depends on: the transport-free service layer (service.rs, used by the
 # desktop screens), the HTTP adapter rewritten on top of it, and the optional language pack (missing GGUF is
 # "not installed", not an integrity failure).
-rust/netsec/crates/runtime/src/lib.rs
-rust/netsec/crates/runtime/src/service.rs
-rust/netsec/crates/runtime/src/transport.rs
-rust/netsec/crates/runtime/src/assets.rs
-rust/netsec/crates/runtime/src/language/server.rs
+rust/sunder/crates/runtime/src/lib.rs
+rust/sunder/crates/runtime/src/service.rs
+rust/sunder/crates/runtime/src/transport.rs
+rust/sunder/crates/runtime/src/assets.rs
+rust/sunder/crates/runtime/src/language/server.rs
 
-# Build, stage and launch the native app (stage_native_app.py now stages bin/NetSec.exe, so the build
+# Build, stage and launch the native app (stage_native_app.py now stages bin/Sunder.exe, so the build
 # script and the launcher must move with it).
 tools/stage_native_app.py
 tools/build_native_desktop.py
@@ -42,14 +42,14 @@ framework/detection/trained_xgboost.py
 framework/data/research_data.py
 evaluation/test_research_data.py
 
-# epaint and egui-wgpu 0.38.0 with NetSec performance patches (17 Dec 2026), used through [patch.crates-io] in
-# rust/netsec/Cargo.toml. Source, license texts and NETSEC_PATCH.md only; reviewed: no binaries or data.
-rust/netsec/vendor/epaint/
-rust/netsec/vendor/egui-wgpu/
-# NetSec 0.7 online installer (17 Dec 2026): the setup bootstrapper crate, the release packer and its tests, the design
+# epaint and egui-wgpu 0.38.0 with Sunder performance patches (17 Dec 2026), used through [patch.crates-io] in
+# rust/sunder/Cargo.toml. Source, license texts and SUNDER_PATCH.md only; reviewed: no binaries or data.
+rust/sunder/vendor/epaint/
+rust/sunder/vendor/egui-wgpu/
+# Sunder 0.7 online installer (17 Dec 2026): the setup bootstrapper crate, the release packer and its tests, the design
 # and the release notes. Source and text only; reviewed: no binaries or data.
-rust/netsec/crates/setup/
+rust/sunder/crates/setup/
 tools/pack_native_release.py
 evaluation/test_pack_native_release.py
 docs/superpowers/specs/2026-12-17-setup-bootstrapper-design.md
-docs/UPDATES_0.7.0.md
+docs/UPDATES_0.7.1.1.md

@@ -88,7 +88,7 @@ def main() -> int:
                          ("compact-1024", 1024, 900), ("tablet", 768, 1024),
                          ("mobile", 375, 812), ("landscape", 812, 375)]
                 response = page.goto(base, wait_until="networkidle")
-                check("Home loads separately with NetSec branding", response.status == 200 and "NetSec" in page.title())
+                check("Home loads separately with Sunder branding", response.status == 200 and "Sunder" in page.title())
                 check("Home does not load analysis controls or call analysis APIs", page.locator("#analyze-button").count() == 0 and page.locator('script[src="/static/app.js"]').count() == 0)
                 for name, width, height in sizes:
                     page.set_viewport_size({"width": width, "height": height})
@@ -105,7 +105,7 @@ def main() -> int:
                     open_workspace(route)
                     check(f"{route}: exactly its own source is visible", all(page.locator(f"#{m}-panel").is_visible() == (m == mode) for m in ["live", "sample", "upload"]))
                     check(f"{route}: both XAI and LLM sections are present", page.locator("#extra-xai-title").is_visible() and page.locator("#assistant-title").is_visible())
-                    check(f"{route}: NetSec title links home", page.locator('.studio-header .brand').get_attribute("href") == "/" and "NetSec" in page.locator('.studio-header .brand').inner_text())
+                    check(f"{route}: Sunder title links home", page.locator('.studio-header .brand').get_attribute("href") == "/" and "Sunder" in page.locator('.studio-header .brand').inner_text())
                     page.reload(wait_until="domcontentloaded")
                     page.wait_for_function("() => document.documentElement.dataset.modelState === 'ready'")
                     check(f"{route}: reload retains the selected workspace", page.locator("body").get_attribute("data-workspace-mode") == mode and page.locator(f"#{mode}-panel").is_visible())
@@ -130,7 +130,7 @@ def main() -> int:
                     check(f"{route}: XAI and LLM cards have matching bounds", layout["equal"])
                     page.locator('.studio-header .brand').click()
                     page.wait_for_url(base + "/")
-                    check(f"{route}: clicking NetSec returns home", page.locator("#home-title").is_visible())
+                    check(f"{route}: clicking Sunder returns home", page.locator("#home-title").is_visible())
                 check("Saved CPU model is ready", api("/api/status")["execution"]["device"] == "cpu")
                 check("Opening all pages keeps monitoring stopped", not api("/api/live/status")["running"])
                 open_workspace("/samples")

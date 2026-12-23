@@ -1,6 +1,6 @@
-# NetSec desktop and saved-model analysis
+# Sunder desktop and saved-model analysis
 
-> Current desktop (NetSec 0.7, December 2026): `NetSec.exe`, one native Rust (egui) Windows app that runs native inference across ten visible models in-process. The Electron shell and the React/TypeScript UI were removed in 0.7, and `run_desktop.py` now starts `NetSec.exe`. [NATIVE_APP.md](NATIVE_APP.md) supersedes the historical Electron, Python-service, Tauri and four-model delivery directions below; the Electron launch, packaging and installer steps on this page no longer apply. Research workflows remain separate.
+> Current desktop (Sunder 0.7, December 2026): `Sunder.exe`, one native Rust (egui) Windows app that runs native inference across ten visible models in-process. The Electron shell and the React/TypeScript UI were removed in 0.7, and `run_desktop.py` now starts `Sunder.exe`. [NATIVE_APP.md](NATIVE_APP.md) supersedes the historical Electron, Python-service, Tauri and four-model delivery directions below; the Electron launch, packaging and installer steps on this page no longer apply. Research workflows remain separate.
 
 The Electron app provides local PC observation, saved-model CSV analysis, exact TreeSHAP, optional LIME/model statistics and explicitly requested local Qwen generation. Model inference and language generation run on CPU. Launching the app starts its service, but starts neither monitoring, training nor generation.
 
@@ -33,9 +33,9 @@ Open `http://127.0.0.1:8501`; `--port 8502` selects another port. This launcher 
 
 ## Desktop packaging status
 
-The Windows NSIS configuration bundles a native frozen Python service, CPU inference libraries, trained CSV/packet checkpoints, XAI references and the actual Qwen2.5-0.5B-Instruct Q4_K_M model. Its purpose is installation without Python, pip, Node.js, GPU runtimes or credentials on the destination PC. Current output names use NetSec. Existing installers and installed copies remain older builds until a full Python backend freeze and Electron rebuild are performed and verified. `python -m experiment.build_desktop --refresh-assets` copies UI data only and cannot update the frozen Python routes added for this redesign.
+The Windows NSIS configuration bundles a native frozen Python service, CPU inference libraries, trained CSV/packet checkpoints, XAI references and the actual Qwen2.5-0.5B-Instruct Q4_K_M model. Its purpose is installation without Python, pip, Node.js, GPU runtimes or credentials on the destination PC. Current output names use Sunder. Existing installers and installed copies remain older builds until a full Python backend freeze and Electron rebuild are performed and verified. `python -m experiment.build_desktop --refresh-assets` copies UI data only and cannot update the frozen Python routes added for this redesign.
 
-Npcap is separately licensed and is not embedded. If absent, the interactive setup offers an optional official download, verifies the pinned SHA256 and Nmap Software LLC signature, then opens the vendor's normal wizard. Internet access, license acceptance and Windows driver approval are required for that step. Skipping it leaves Samples, CSV and connection monitoring available. Uninstalling NetSec does not remove Npcap.
+Npcap is separately licensed and is not embedded. If absent, the interactive setup offers an optional official download, verifies the pinned SHA256 and Nmap Software LLC signature, then opens the vendor's normal wizard. Internet access, license acceptance and Windows driver approval are required for that step. Skipping it leaves Samples, CSV and connection monitoring available. Uninstalling Sunder does not remove Npcap.
 
 Linux AppImage packaging is configured. A backend must be built natively for its target OS; the packaging guard rejects a Windows backend for Linux. Linux runtime and AppImage execution have not been tested in this Windows session.
 
@@ -44,7 +44,7 @@ Linux AppImage packaging is configured. A backend must be built natively for its
 Home (`/`) opens first. Its three links and shared navigation open **Live
 screening** (`/live`), **CSV analysis** (`/csv`) and **Samples** (`/samples`).
 Each analysis page has its own input section plus XAI and local LLM sections;
-the NetSec title links back Home. The layout keeps source and result panels
+the Sunder title links back Home. The layout keeps source and result panels
 aligned and uses equal outer XAI/LLM cards.
 
 The local `/loading`, `/error` and `/exit` screens use the same theme. Loading

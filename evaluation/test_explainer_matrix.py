@@ -81,16 +81,16 @@ def test_cache_miss_estimate_labels_its_turns_and_counts_unknown_totals():
 
 def test_runtime_env_keeps_the_shipped_cache_cap_unless_a_row_sets_it(monkeypatch):
     from tools.verify_native_app import runtime_env
-    monkeypatch.setenv("NETSEC_LLM_CACHE_RAM", "512")
-    monkeypatch.setenv("NETSEC_DESKTOP", "1")
-    env = runtime_env("token", {"NETSEC_LLM_DEVICE": "cpu"})
-    assert env["IMDAI_SESSION_TOKEN"] == "token" and env["NETSEC_LLM_DEVICE"] == "cpu"
-    assert "NETSEC_LLM_CACHE_RAM" not in env and "NETSEC_DESKTOP" not in env, "an inherited cache override would change the shipped cap"
-    assert runtime_env("token", {"NETSEC_LLM_CACHE_RAM": "0"})["NETSEC_LLM_CACHE_RAM"] == "0"
+    monkeypatch.setenv("SUNDER_LLM_CACHE_RAM", "512")
+    monkeypatch.setenv("SUNDER_DESKTOP", "1")
+    env = runtime_env("token", {"SUNDER_LLM_DEVICE": "cpu"})
+    assert env["IMDAI_SESSION_TOKEN"] == "token" and env["SUNDER_LLM_DEVICE"] == "cpu"
+    assert "SUNDER_LLM_CACHE_RAM" not in env and "SUNDER_DESKTOP" not in env, "an inherited cache override would change the shipped cap"
+    assert runtime_env("token", {"SUNDER_LLM_CACHE_RAM": "0"})["SUNDER_LLM_CACHE_RAM"] == "0"
 
 
 def test_cache_miss_row_is_measured_with_the_host_prompt_cache_off(monkeypatch):
-    """Task 7 ruling 1: the cache-miss row runs in its own CPU runtime with NETSEC_LLM_CACHE_RAM=0, after the in-order runtime has
+    """Task 7 ruling 1: the cache-miss row runs in its own CPU runtime with SUNDER_LLM_CACHE_RAM=0, after the in-order runtime has
     exited (one llama-server at a time); the interleaved turns under the shipped cap are information only."""
     import tools.verify_native_app as app
     started, checks = [], []
@@ -122,7 +122,7 @@ def test_cache_miss_row_is_measured_with_the_host_prompt_cache_off(monkeypatch):
             self.saved = (name, data)
 
     def turns(runtime, chosen):
-        cached = 760 if runtime.env.get("NETSEC_LLM_CACHE_RAM") != "0" else 380  # the host cache restores each context's own prompt
+        cached = 760 if runtime.env.get("SUNDER_LLM_CACHE_RAM") != "0" else 380  # the host cache restores each context's own prompt
         return [miss(3.0 if cached > 380 else 12.0, 400 if cached > 380 else 1000, 1380, cached)], {"benign/ddos": 380}, ["log"]
 
     monkeypatch.setattr(app, "NativeRuntime", Runtime)
@@ -134,7 +134,7 @@ def test_cache_miss_row_is_measured_with_the_host_prompt_cache_off(monkeypatch):
     monkeypatch.setattr(app, "cache_miss_turns", turns)
     matrix, evidence = {}, Evidence()
     app.verify_english_cpu("bin", evidence, matrix)
-    assert [r.env for r in started] == [{"NETSEC_LLM_DEVICE": "cpu"}, {"NETSEC_LLM_DEVICE": "cpu", "NETSEC_LLM_CACHE_RAM": "0"}]
+    assert [r.env for r in started] == [{"SUNDER_LLM_DEVICE": "cpu"}, {"SUNDER_LLM_DEVICE": "cpu", "SUNDER_LLM_CACHE_RAM": "0"}]
     assert all(r.closed for r in started) and matrix["cpu"]["runtime"] == started[0].name
     row = matrix["cpu_cache_miss"]
     assert row["cache_ram_mib"] == 0 and row["status"] == "measured" and row["excluded_partial_hits"] == 0 and row["first_token_p95"] == 12.0
@@ -177,7 +177,7 @@ def test_information_only_interleaved_failure_does_not_block_the_cache_miss_row(
             self.saved = (name, data)
 
     def turns(runtime, chosen):
-        if runtime.env.get("NETSEC_LLM_CACHE_RAM") != "0":
+        if runtime.env.get("SUNDER_LLM_CACHE_RAM") != "0":
             raise TimeoutError("chat turn did not finish within 150 s")
         return [miss(12.0, 1000, 1380, 380)], {"benign/ddos": 380}, ["log"]
 
@@ -222,17 +222,17 @@ class _ChatRuntime:
         return {"id": job_id}, None, None
 
 
-def test_chat_turn_accepts_only_the_fixed_netsec_footer_as_netsec_text():
-    """Owner redesign 3 Nov: the one fixed footer is NetSec text; any other netsec-labelled sentence is mislabelled."""
+def test_chat_turn_accepts_only_the_fixed_sunder_footer_as_sunder_text():
+    """Owner redesign 3 Nov: the one fixed footer is Sunder text; any other sunder-labelled sentence is mislabelled."""
     from tools.verify_native_app import FOOTER, chat_turn
     assert FOOTER == "XAI shows how the model reached its answer, not whether it is correct."
     ok = [{"text": "A.", "source": "model", "part": "shows"}, {"text": "B.", "source": "template", "part": "why"},
-          {"text": FOOTER, "source": "netsec", "part": "footer"}]
+          {"text": FOOTER, "source": "sunder", "part": "footer"}]
     turn = chat_turn(_ChatRuntime(ok), "c", {"initial": True})
-    assert turn["labelled"] is True and turn["sentences"][2] == {"text": FOOTER, "source": "netsec", "part": "footer"}
+    assert turn["labelled"] is True and turn["sentences"][2] == {"text": FOOTER, "source": "sunder", "part": "footer"}
     assert turn["method"] == "lime"
-    for bad in ([{"text": "Model text.", "source": "netsec", "part": "footer"}], [{"text": FOOTER, "source": "model", "part": "why"}],
-                [ok[0], {"text": FOOTER, "source": "netsec", "part": "footer"}, {"text": FOOTER, "source": "netsec", "part": "footer"}]):
+    for bad in ([{"text": "Model text.", "source": "sunder", "part": "footer"}], [{"text": FOOTER, "source": "model", "part": "why"}],
+                [ok[0], {"text": FOOTER, "source": "sunder", "part": "footer"}, {"text": FOOTER, "source": "sunder", "part": "footer"}]):
         assert chat_turn(_ChatRuntime(bad), "c", {"initial": True})["labelled"] is False, bad
 
 
@@ -242,7 +242,7 @@ def test_method_matrix_runs_one_initial_turn_per_offline_method_and_sample():
     from tools.verify_native_app import METHODS, method_matrix
     assert METHODS == ["shap", "lime", "anchors", "counterfactual", "permutation", "ale"]
     from tools.verify_native_app import FOOTER
-    runtime = _ChatRuntime([{"text": "A.", "source": "model", "part": "shows"}, {"text": FOOTER, "source": "netsec", "part": "footer"}], failing={"ale"})
+    runtime = _ChatRuntime([{"text": "A.", "source": "model", "part": "shows"}, {"text": FOOTER, "source": "sunder", "part": "footer"}], failing={"ale"})
     chosen = {"benign": {"row": 1, "label": "benign", "source_row_id": "b"}, "ddos": {"row": 2, "label": "ddos_icmp-flood", "source_row_id": "d"}}
     rows = method_matrix(runtime, chosen)
     assert [(r["sample"], r["method"]) for r in rows] == [(s, m) for s in chosen for m in METHODS]
@@ -254,11 +254,11 @@ def test_method_matrix_runs_one_initial_turn_per_offline_method_and_sample():
     assert len(contexts) == 10 and all(b["explanation_id"].startswith(b["explanation_id"].split("-")[0]) for b in contexts)
 
 
-def test_served_bundle_must_label_netsec_text_and_require_a_selected_xai():
-    """Redesign round 1 review, finding 7: a sealed UI built before the redesign labels the NetSec footer as Model text."""
-    from tools.verify_native_app import CHOOSE_XAI, NETSEC_LABEL, bundle_labels
-    current = f"const a='{NETSEC_LABEL}';function b(s){{if(s.source==='netsec')return a;}}const c='{CHOOSE_XAI}';"
-    assert bundle_labels(current) == {"passed": True, "netsec_label": True, "choose_xai": True}
-    old = "function b(s){if(s.source!=='template')return'Model';return'NetSec template'}"
-    assert bundle_labels(old) == {"passed": False, "netsec_label": False, "choose_xai": False}
-    assert not bundle_labels(f"const a='{NETSEC_LABEL}';")["passed"]
+def test_served_bundle_must_label_sunder_text_and_require_a_selected_xai():
+    """Redesign round 1 review, finding 7: a sealed UI built before the redesign labels the Sunder footer as Model text."""
+    from tools.verify_native_app import CHOOSE_XAI, SUNDER_LABEL, bundle_labels
+    current = f"const a='{SUNDER_LABEL}';function b(s){{if(s.source==='sunder')return a;}}const c='{CHOOSE_XAI}';"
+    assert bundle_labels(current) == {"passed": True, "sunder_label": True, "choose_xai": True}
+    old = "function b(s){if(s.source!=='template')return'Model';return'Sunder template'}"
+    assert bundle_labels(old) == {"passed": False, "sunder_label": False, "choose_xai": False}
+    assert not bundle_labels(f"const a='{SUNDER_LABEL}';")["passed"]

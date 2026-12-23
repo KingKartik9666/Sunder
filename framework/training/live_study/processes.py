@@ -12,7 +12,7 @@ class Job:
     """Windows closes the entire owned process tree if the supervisor crashes."""
     def __init__(self):
         self.handle = None
-        self.name = 'Local\\NetSecLive-'+uuid.uuid4().hex
+        self.name = 'Local\\SunderLive-'+uuid.uuid4().hex
         if os.name != 'nt': return
         kernel = ctypes.WinDLL('kernel32', use_last_error=True)
         class Basic(ctypes.Structure):

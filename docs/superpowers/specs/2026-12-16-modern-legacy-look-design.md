@@ -36,12 +36,12 @@ through Blur to Matte, at any percentage, like a volume slider.
   percentage. Saved when a drag ends and on each click or key step.
 - **How it is drawn:**
   - At exactly 0 (Clear): no capture. The window's own per-pixel transparency shows the desktop behind the tint.
-    NetSec appears in screenshots.
+    Sunder appears in screenshots.
   - Between 0 and 100: the app captures the monitor behind its window (Windows Graphics Capture), blurs it, and
-    draws it as its background under the tint. Windows only allows that capture with NetSec left out of screen
-    capture (`WDA_EXCLUDEFROMCAPTURE`), so NetSec does not appear in screenshots, recordings or screen sharing
+    draws it as its background under the tint. Windows only allows that capture with Sunder left out of screen
+    capture (`WDA_EXCLUDEFROMCAPTURE`), so Sunder does not appear in screenshots, recordings or screen sharing
     while the slider is in this range. This is the owner's choice; the Settings copy says it plainly.
-  - At exactly 100 (Matte): opaque, no capture, NetSec appears in screenshots. Legacy never captures.
+  - At exactly 100 (Matte): opaque, no capture, Sunder appears in screenshots. Legacy never captures.
 - **Palettes:** Modern dark is titanium grey-black (#131416 page, neutral surfaces and glass, silver sheen instead of
   the iris and violet aurora, the iris accent kept, a silver checked segment). Modern light is #e1e4ea. No dot field.
 - **Legibility:** every text colour keeps 4.5:1 against the worst case behind the window (pure white for dark, pure
@@ -58,8 +58,8 @@ through Blur to Matte, at any percentage, like a volume slider.
 ## Measured (16 Dec, RTX 4050 laptop, 1920×1080, perf build)
 - Spike: WGC with `WDA_EXCLUDEFROMCAPTURE` shows what is behind the window (GDI grabs too); borderless capture is
   granted without a prompt; full-size readback 1.7 ms, mip chain plus a small level 0.2 ms.
-- App: with the blur on, the window's affinity is 0x11 and a normal screen grab shows the test bands behind NetSec;
-  at Clear and in Legacy it is 0 and NetSec is visible. Whole-process CPU over 5 s: 5 % of a core with a still
+- App: with the blur on, the window's affinity is 0x11 and a normal screen grab shows the test bands behind Sunder;
+  at Clear and in Legacy it is 0 and Sunder is visible. Whole-process CPU over 5 s: 5 % of a core with a still
   background, 17.5 % with a background animating at 30 fps (each new capture repaints the window), 7 % at Clear,
   9 % in Legacy. Capture rate: at most 30/s, 15/s unfocused, 10/s on battery.
 
@@ -79,7 +79,7 @@ through Blur to Matte, at any percentage, like a volume slider.
 
 ## Approaches considered
 1. **App-drawn blur from a capture of the screen behind the window (chosen):** the only way to a smooth blur
-   amount. Costs: NetSec is left out of screen capture while blurred, and a continuous capture uses some GPU and
+   amount. Costs: Sunder is left out of screen capture while blurred, and a continuous capture uses some GPU and
    battery.
 2. Windows' own blur (Acrylic, or the undocumented blur-behind accent): fixed strength, so the slider would jump
    from sharp to blurred at one point. Acrylic was also rejected by the owner.

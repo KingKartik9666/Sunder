@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.7.1"
+edition = "2021"
+publish = false
+
+# The release version people see: installer and GitHub tag, Settings > Apps, the app's status.
+# Cargo takes three parts only, so a small follow-up release adds its fourth part here. It must be
+# `version` above or extend it (0.7.1 -> 0.7.1.1). Read by tools/pack_native_release.py and
+# sunder_runtime::service::release_version.
+[workspace.metadata.sunder]
+release = "0.7.1.1"
+
+[profile.release]
+panic = "unwind"
+
+# epaint and egui-wgpu 0.38.0 with small performance patches (see vendor/*/SUNDER_PATCH.md).
+[patch.crates-io]
+epaint = { path = "vendor/epaint" }
+egui-wgpu = { path = "vendor/egui-wgpu" }
+

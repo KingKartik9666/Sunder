@@ -14,10 +14,10 @@
 
 ### Current UI implementation (1 October 2026)
 
-The visible application is now named **NetSec**. Home (`/`), Live screening
+The visible application is now named **Sunder**. Home (`/`), Live screening
 (`/live`), CSV analysis (`/csv`) and Samples (`/samples`) are separate local
 pages. Every analysis workspace retains XAI and explicitly requested local LLM
-sections; the NetSec title returns Home. The editorial cream/coral presentation,
+sections; the Sunder title returns Home. The editorial cream/coral presentation,
 local geometry and pill navigation were informed by Gapsy Studio and andhuman.
 This is a reference-inspired application redesign, not a certified pixel clone.
 
@@ -1745,7 +1745,7 @@ Responsive routes and startup/error/recovery were verified separately. The final
 Python suite passed 225 tests; the synthetic demo retains DemoDetector, simplified
 XAI and TemplateProvider. Default inference remains offline, CPU and credential-free.
 
-NetSec 0.3.0 was rebuilt with an embedded CPU Python service, original/partial/
+Sunder 0.3.0 was rebuilt with an embedded CPU Python service, original/partial/
 binary checkpoints, training-only XAI references and the small Qwen weights.
 The standalone backend passed actual authenticated inference, LIME, Qwen/RAG and
 parent-EOF cleanup without Python on PATH. Packaging gates compare current runtime,
@@ -1913,8 +1913,8 @@ inference, expose ten models and keep the current theme. This supersedes the
 intermediate Tauri choice and earlier four-model or Python-worker migration
 proposals. Python research and frozen study artifacts remain separate.
 
-Active shell: framework/app/desktop; React source: rust/netsec/web/src; native
-runtime/model/explanation crates: rust/netsec/crates. The retired Tauri tree is
+Active shell: framework/app/desktop; React source: rust/sunder/web/src; native
+runtime/model/explanation crates: rust/sunder/crates. The retired Tauri tree is
 recoverable under artifacts/app_electron_react_20261024/tauri_retired and is not
 part of the active build. Read docs/NATIVE_APP.md for commands and limitations.
 Source snapshot and verification reports are in the same migration evidence
@@ -2074,7 +2074,7 @@ before each run). First token is measured from the start of the turn:
 - GPU, 4 validation samples x initial/simpler/summary/detail: first token p50 0.08 s, p95 0.16 s;
   total p95 2.3 s. The 60-case evaluation (240 GPU turns): first token p50 0.08 s, p95 0.20 s;
   total p50 1.27 s, p95 2.45 s.
-- CPU fallback (`NETSEC_LLM_DEVICE=cpu`), the same 16 turns: first token p50 2.07 s, p95 4.43 s;
+- CPU fallback (`SUNDER_LLM_DEVICE=cpu`), the same 16 turns: first token p50 2.07 s, p95 4.43 s;
   total p95 11.1 s.
 - llama.cpp b11564 keeps a host-memory prompt cache (`--cache-ram`, default 8192 MiB) that restores
   a context's earlier prompt. Interleaving two contexts therefore never produces the full cache miss

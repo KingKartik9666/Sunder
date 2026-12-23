@@ -1,4 +1,4 @@
-# What's new in NetSec 0.5.0
+# What's new in Sunder 0.5.0
 
 The ten models have been replaced with the newer 77-class versions.
 

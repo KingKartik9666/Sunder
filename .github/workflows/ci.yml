@@ -1,4 +1,4 @@
-# Continuous integration for the native Windows app (Rust workspace rust/netsec) and the Python checks.
+# Continuous integration for the native Windows app (Rust workspace rust/sunder) and the Python checks.
 #
 # The repository deliberately holds source only. Exported models, the live77 bundle, the explainer's
 # red-team suite, training studies and the sealed runtime_assets.json are local-only (see .gitignore and
@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Must match rust/netsec/rust-toolchain.toml (the local toolchain: rustc 1.99.0, MSVC host).
+  # Must match rust/sunder/rust-toolchain.toml (the local toolchain: rustc 1.99.0, MSVC host).
   RUST_TOOLCHAIN: 1.99.0-x86_64-pc-windows-msvc
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
@@ -36,7 +36,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: rust/netsec
+        working-directory: rust/sunder
     steps:
       # Keep line endings exactly as committed (the runner's default converts text files to CRLF).
       - name: Keep committed line endings
@@ -52,33 +52,33 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust/netsec -> target
+          workspaces: rust/sunder -> target
 
-      - name: Build the desktop app (NetSec.exe, debug)
-        run: cargo build --locked -p netsec-desktop
+      - name: Build the desktop app (Sunder.exe, debug)
+        run: cargo build --locked -p sunder-desktop
 
-      # Without NETSEC_SETUP_PAYLOAD the build embeds an empty payload description: this checks that the installer
+      # Without SUNDER_SETUP_PAYLOAD the build embeds an empty payload description: this checks that the installer
       # compiles. The release installer is built on the build PC (tools/build_native_desktop.py --installer), where
       # the local-only package it describes exists.
-      - name: Build the online installer (NetSec-Setup.exe, debug, no payload)
-        run: cargo build --locked -p netsec-setup
+      - name: Build the online installer (Sunder-Setup.exe, debug, no payload)
+        run: cargo build --locked -p sunder-setup
 
-      - name: Test netsec-setup (all tests)
-        run: cargo test --locked -p netsec-setup
+      - name: Test sunder-setup (all tests)
+        run: cargo test --locked -p sunder-setup
 
-      - name: Test netsec-core and netsec-explain (all tests)
-        run: cargo test --locked -p netsec-core -p netsec-explain
+      - name: Test sunder-core and sunder-explain (all tests)
+        run: cargo test --locked -p sunder-core -p sunder-explain
 
-      - name: Test netsec-models (one artifact-dependent test skipped)
+      - name: Test sunder-models (one artifact-dependent test skipped)
         run: |
           skip=(
             # Reads artifacts/training/class_merge_20261101/ (local training study, not in Git).
             merge_matches_golden_vectors_and_decisions
           )
           args=(); for t in "${skip[@]}"; do args+=(--skip "$t"); done
-          cargo test --locked -p netsec-models -- --exact "${args[@]}"
+          cargo test --locked -p sunder-models -- --exact "${args[@]}"
 
-      - name: Test netsec-runtime (artifact-dependent tests skipped)
+      - name: Test sunder-runtime (artifact-dependent tests skipped)
         run: |
           skip=(
             # Read the real 77-class catalog, artifacts/application/native_models_v1/catalog.json (local export, not in Git).
@@ -147,12 +147,12 @@ jobs:
             live::tests::packets_windows_are_gated_at_ten_seconds_then_scored_by_live77
           )
           args=(); for t in "${skip[@]}"; do args+=(--skip "$t"); done
-          cargo test --locked -p netsec-runtime -- --exact "${args[@]}"
+          cargo test --locked -p sunder-runtime -- --exact "${args[@]}"
 
-      - name: Test netsec-desktop (artifact-dependent tests skipped)
+      - name: Test sunder-desktop (artifact-dependent tests skipped)
         run: |
-          # Debug builds keep the app's per-user data in a throwaway folder (never %APPDATA%\NetSec).
-          export NETSEC_DATA_DIR="$RUNNER_TEMP/netsec-data"
+          # Debug builds keep the app's per-user data in a throwaway folder (never %APPDATA%\Sunder).
+          export SUNDER_DATA_DIR="$RUNNER_TEMP/sunder-data"
           skip=(
             # Boots the development runtime, which needs the sealed runtime_assets.json and the exported models
             # at the repository root (local-only, written by tools/stage_native_app.py --seal-only).
@@ -167,7 +167,7 @@ jobs:
             logic::live::tests::the_provenance_note_and_model_label_survive_the_caveat_filter_and_are_exempt_from_it
           )
           args=(); for t in "${skip[@]}"; do args+=(--skip "$t"); done
-          cargo test --locked -p netsec-desktop -- --exact "${args[@]}"
+          cargo test --locked -p sunder-desktop -- --exact "${args[@]}"
 
   python:
     name: Python (pytest evaluation)

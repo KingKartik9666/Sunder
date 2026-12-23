@@ -1,6 +1,6 @@
-# NetSec 0.4.0 delivery record
+# Sunder 0.4.0 delivery record
 
-Verified locally on 25 October 2026. The existing per-user NetSec installation
+Verified locally on 25 October 2026. The existing per-user Sunder installation
 was upgraded from 0.3.0 to 0.4.0 successfully. The installed executable reports
 0.4.0 and passed the actual Electron lifecycle and model workflow checks.
 
@@ -32,8 +32,8 @@ The synthetic delayed-response test checks UI state, not detection accuracy.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| NetSec-Setup-0.4.0-x64.exe | 774539936 | 618e697064e805ea9fd249fb94718792fc4b3d2cd0c8c2a0ea3368e30e81551b |
-| NetSec-App-0.4.0-win-x64.zip | 859798146 | 33bbe93480fa699d8f4e6974efaa639e2d86c298b1f8e61056df8f88633b9548 |
+| Sunder-Setup-0.4.0-x64.exe | 774539936 | 618e697064e805ea9fd249fb94718792fc4b3d2cd0c8c2a0ea3368e30e81551b |
+| Sunder-App-0.4.0-win-x64.zip | 859798146 | 33bbe93480fa699d8f4e6974efaa639e2d86c298b1f8e61056df8f88633b9548 |
 
 Large distribution binaries belong in GitHub release assets; source, build
 instructions, audit and update notes belong in Git. The package is unsigned.

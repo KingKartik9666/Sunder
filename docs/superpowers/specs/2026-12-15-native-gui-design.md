@@ -1,4 +1,4 @@
-# NetSec native Windows app (Electron and React retired) — design
+# Sunder native Windows app (Electron and React retired) — design
 
 Date: 15 December 2026. Status: owner said "build first, optimize later" and is away until after 12 pm, so the
 how-it-gets-made calls below are mine and are marked as such. The project root has no Git repository, so this
@@ -6,7 +6,7 @@ document is saved here, not committed.
 
 ## Intent
 
-The owner wants NetSec to be a complete native Rust application for Windows: no Electron, no Chromium, no web UI
+The owner wants Sunder to be a complete native Rust application for Windows: no Electron, no Chromium, no web UI
 (WebView2 was explicitly rejected). Reasons the owner has given across the session: the Electron build is large,
 the 2.5 GB language model does not fit in an installer, and the owner wants a game-style first launch that offers
 the model as a separate download pack from the project's GitHub. The Electron 0.6.3 release is skipped; GitHub
@@ -14,7 +14,7 @@ the model as a separate download pack from the project's GitHub. The Electron 0.
 
 ## Goals
 
-- One native executable (`NetSec.exe`) plus the sealed `runtime/` folder. No Node, Electron, Chromium, HTML, CSS or
+- One native executable (`Sunder.exe`) plus the sealed `runtime/` folder. No Node, Electron, Chromium, HTML, CSS or
   JavaScript at run time.
 - Every screen of the current app: Home, Analysis (samples, CSV, model choice), Results, Evidence (XAI methods),
   Live, Chat, Settings, Help.
@@ -45,7 +45,7 @@ the model as a separate download pack from the project's GitHub. The Electron 0.
 
 - Tools and caches stay inside `K:\IMDAI Project` (`.tools\`). New crates download into
   `.tools\cargo` (`CARGO_HOME`); MSVC Build Tools are in `.tools\BuildTools`.
-- Rust 1.99 (MSVC), workspace `rust/netsec`. The runtime crate already separates domain logic
+- Rust 1.99 (MSVC), workspace `rust/sunder`. The runtime crate already separates domain logic
   (`application::Application`) from HTTP (`transport.rs`).
 - The analysis worker is the running executable started again with `--predict-worker`
   (`analysis.rs` uses `current_exe()`), so the GUI executable must keep that entry point.
@@ -55,7 +55,7 @@ the model as a separate download pack from the project's GitHub. The Electron 0.
 
 1. **egui/eframe, runtime in-process (chosen; my call).** Immediate-mode GUI in Rust, GPU-drawn (wgpu),
    AccessKit screen-reader support, custom painting for the orbit, rings and charts, `egui_plot` for evidence
-   charts. The GUI links `netsec-runtime` and calls `Application` directly: no port, no token, no HTTP. Fastest
+   charts. The GUI links `sunder-runtime` and calls `Application` directly: no port, no token, no HTTP. Fastest
    way to a complete working app, which is what "build first" asks for.
 2. **Slint.** Declarative markup with native-looking widgets and good accessibility; charts and the boot visuals
    would be hand-drawn anyway, and the markup language plus its licence terms add friction. Slower to a full app.
@@ -75,10 +75,10 @@ worker process and the language model runs in `llama-server.exe`.
   becomes a thin adapter over it, so browser mode and the existing tests keep working.
   Also carries the already-written fix: a missing GGUF no longer fails startup (`assets.rs`), and the language
   status reports `not_installed` instead of an integrity failure (`language/server.rs`).
-- `crates/desktop` (new, binary `NetSec.exe`, `windows_subsystem = "windows"`):
+- `crates/desktop` (new, binary `Sunder.exe`, `windows_subsystem = "windows"`):
   - `main.rs` — `--predict-worker` passthrough, single-instance mutex, process-tree ownership, window creation.
-  - `paths.rs` — runtime root (`<exe dir>\runtime`, or `NETSEC_ROOT`, or the project root in development) and the
-    data folder (`%APPDATA%\NetSec`, the same folder Electron used, so the launch count, theme and the verified
+  - `paths.rs` — runtime root (`<exe dir>\runtime`, or `SUNDER_ROOT`, or the project root in development) and the
+    data folder (`%APPDATA%\Sunder`, the same folder Electron used, so the launch count, theme and the verified
     model marker carry over).
   - `usage.rs` — launch counter (`usage.json`), port of `usage.cjs`.
   - `prefs.rs` — theme (`preferences.json`, light/dark/system).
@@ -111,12 +111,12 @@ failed runtime start shows "A pause in the signal" with the reason and a Retry b
 - Atomic rename into place; a marker in the data folder (path, size, modified time, digest) skips re-hashing on
   later launches. A deleted model reports "missing", a wrong one "damaged".
 
-### Screens (ported from `rust/netsec/web/src`)
+### Screens (ported from `rust/sunder/web/src`)
 
 The React app has five pages; Results, Evidence and Chat are panels, not pages. The native app keeps that:
 Home, CSV analysis (01 Choose your perspective, 02 Add an observation, 03 Follow the evidence, 04 Why this result?
 with the evidence chat inline), Live screening (controls, observations, verdict and explanations, chat inline),
-Settings, Help. Navigation is a top bar with the NetSec. wordmark, the five pages and the theme toggle. Each
+Settings, Help. Navigation is a top bar with the Sunder. wordmark, the five pages and the theme toggle. Each
 screen keeps the current wording, labels and caveats, and the business rules that live in TypeScript today move
 to Rust with their tests: `state.ts` (eligible models, default model, row validation, agreement, score labels,
 top-20 ranking, cancelling the job when the input changes), `chatStream.ts` (pending-sentence merge, badges,
@@ -128,10 +128,10 @@ an animation or a stream is active. XAI bars are drawn directly (no chart librar
 
 ### Packaging layout
 
-`package_root` becomes the installed folder: `bin\NetSec.exe` (with the MSVC runtime DLLs already staged in
-`bin\`), and the sealed runtime beside it; `NetSec.exe` finds the root as the parent of `bin\`, or `NETSEC_ROOT`,
-or, in development, the project root. `tools/stage_native_app.py` stages `NetSec.exe` instead of
-`netsec-runtime.exe` and drops `web/dist` and the React licences. The GGUF stays out of the package.
+`package_root` becomes the installed folder: `bin\Sunder.exe` (with the MSVC runtime DLLs already staged in
+`bin\`), and the sealed runtime beside it; `Sunder.exe` finds the root as the parent of `bin\`, or `SUNDER_ROOT`,
+or, in development, the project root. `tools/stage_native_app.py` stages `Sunder.exe` instead of
+`sunder-runtime.exe` and drops `web/dist` and the React licences. The GGUF stays out of the package.
 
 ### Window and system behaviour
 
@@ -151,4 +151,4 @@ Segoe UI is missing, and the packaging script for the portable folder.
 ## Later, with the owner's approval
 
 Installer (NSIS or Inno Setup into `.tools`), uploading the language-pack parts, publishing the native release,
-removing `framework/app/desktop` and `rust/netsec/web`, custom title bar polish, performance tuning.
+removing `framework/app/desktop` and `rust/sunder/web`, custom title bar polish, performance tuning.

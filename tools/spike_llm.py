@@ -217,7 +217,7 @@ def main():
         worker(Path(sys.argv[2]), Path(sys.argv[3]))
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rust-binary", type=Path, default=ROOT / "rust/spikes/llm/target/release/netsec-llm-spike.exe")
+    parser.add_argument("--rust-binary", type=Path, default=ROOT / "rust/spikes/llm/target/release/sunder-llm-spike.exe")
     parser.add_argument("--native-dir", type=Path, default=ROOT / "artifacts/rust_migration/phase1/llm/native-b11564")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/rust_migration/phase1/llm/measurements")
     parser.add_argument("--repeats", type=int, default=2)

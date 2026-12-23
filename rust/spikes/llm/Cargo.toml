@@ -1,5 +1,5 @@
 [package]
-name = "netsec-llm-spike"
+name = "sunder-llm-spike"
 version = "0.1.0"
 edition = "2021"
 publish = false

@@ -24,9 +24,9 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_BINARY = ROOT / "rust/netsec/target/debug/examples" / (
+DEFAULT_BINARY = ROOT / "rust/sunder/target/debug/examples" / (
     "feature_replay.exe" if sys.platform == "win32" else "feature_replay")
-DEFAULT_PORTS = ROOT / "rust/netsec/crates/runtime/src/live/port_features.json"
+DEFAULT_PORTS = ROOT / "rust/sunder/crates/runtime/src/live/port_features.json"
 DEFAULT_PCAP = ROOT / "external/HEM/UQIOT2022/UQIOT2022/data/benign_samples/whole_week.pcap"
 DEFAULT_REPORT = ROOT / "artifacts/training/live_features_20261027_v1/verification/replay_report.json"
 GROUPS = ("header-length", "ip-flags", "ip-length", "mss", "packet-size",

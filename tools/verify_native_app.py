@@ -1,7 +1,7 @@
 """Exercise the actual owned native runtime, without training or packet capture.
 
 Python is only the HTTP/browser test driver. Prediction and language generation
-must execute through netsec-runtime and its owned native children. All failure
+must execute through sunder-runtime and its owned native children. All failure
 fixtures are isolated; original checkpoint, sample and reference bytes are read
 only. A private, hash-identical executable copy avoids locking a concurrent build.
 """
@@ -29,7 +29,7 @@ import traceback
 import psutil
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = ROOT / "rust/netsec/target/release/netsec-runtime.exe"
+RELEASE = ROOT / "rust/sunder/target/release/sunder-runtime.exe"
 PHASES = ("http", "models", "xai", "english", "browser", "partial", "lifecycle", "live77")
 # Owner decision 3 Nov 2026: the SHA-pinned live77 bundle (bundle.json + model.ubj); live/models.rs loads it lazily on the
 # first scored packet window, so the verifier checks it offline against the Rust pins and never starts a capture.
@@ -78,12 +78,12 @@ def llama_servers():
 
 
 def runtime_env(token, extra):
-    """The runtime's environment: the session token and this runtime's own settings. An inherited NETSEC_LLM_CACHE_RAM is dropped,
+    """The runtime's environment: the session token and this runtime's own settings. An inherited SUNDER_LLM_CACHE_RAM is dropped,
     so every row measures the shipped --cache-ram cap unless the row sets it (the cache-miss row sets 0; Task 7 ruling 1)."""
     env = dict(os.environ, IMDAI_SESSION_TOKEN=token, **extra)
-    env.pop("NETSEC_DESKTOP", None)
-    if "NETSEC_LLM_CACHE_RAM" not in extra:
-        env.pop("NETSEC_LLM_CACHE_RAM", None)
+    env.pop("SUNDER_DESKTOP", None)
+    if "SUNDER_LLM_CACHE_RAM" not in extra:
+        env.pop("SUNDER_LLM_CACHE_RAM", None)
     return env
 
 
@@ -259,14 +259,14 @@ def verify_http(runtime, evidence):
     status, _, _ = runtime.request("/api/v1/catalog", auth=False, headers={"Cookie":cookie.split(";")[0]})
     evidence.check("HttpOnly session authenticates browser requests", status == 200, status=status)
     status, headers, html = runtime.request("/")
-    evidence.check("themed page and security headers", status == 200 and "NetSec" in html and
+    evidence.check("themed page and security headers", status == 200 and "Sunder" in html and
         "frame-ancestors 'none'" in headers.get("content-security-policy", "") and headers.get("x-content-type-options") == "nosniff",
         status=status, content_type=headers.get("content-type"), cache_control=headers.get("cache-control"))
     script = re.search(r'<script[^>]+src="([^"]+)"', html)
     evidence.check("built React entrypoint is served", bool(script) and script.group(1).startswith('/static/'))
     _, _, bundle = runtime.request(script.group(1)) if script else (0, {}, "")
     labels = bundle_labels(bundle if isinstance(bundle, str) else "")
-    evidence.check("served UI labels the footer as NetSec text and requires a selected XAI", labels["passed"], **labels)
+    evidence.check("served UI labels the footer as Sunder text and requires a selected XAI", labels["passed"], **labels)
     for path, expected in [(script.group(1) if script else '/missing-entry.js',200),("/static/native.css",200),("/static/fonts/InterVariable.woff2",200),
                            ("/missing-page",404),("/static/missing.js",404),("/static/%2e%2e/%2e%2e/Cargo.toml",404)]:
         status, _, _ = runtime.request(path)
@@ -383,18 +383,18 @@ GPU_FREE_MIB=3600  # shared GPU rule: the language server goes on GPU only with 
 QUESTIONS=[("initial",{"initial":True}),("simpler",{"message":"Explain it simpler"}),("summary",{"message":"Summarize the scores"}),("detail",{"message":"More detail please"})]
 PAIRS=[("benign","ddos"),("ddos","scan"),("scan","unknown"),("unknown","benign")]
 FOLLOW_UP={"message":"Which features influenced this result?"}
-# Owner redesign 3 Nov 2026: the fixed NetSec footer closes every non-refusal answer, and each XAI method has its own explainer preset.
+# Owner redesign 3 Nov 2026: the fixed Sunder footer closes every non-refusal answer, and each XAI method has its own explainer preset.
 FOOTER="XAI shows how the model reached its answer, not whether it is correct."
-# The served UI must label the footer as NetSec text and refuse to start without a selected XAI (redesign round 1 review, finding 7:
+# The served UI must label the footer as Sunder text and refuse to start without a selected XAI (redesign round 1 review, finding 7:
 # a bundle built before the redesign labels every non-template sentence, the footer included, as Model text).
-NETSEC_LABEL="NetSec text"
+SUNDER_LABEL="Sunder text"
 CHOOSE_XAI="Choose an XAI method and generate its explanation first; the plain-English explainer only explains a selected XAI result."
 def bundle_labels(js):
-    found={"netsec_label":NETSEC_LABEL in js,"choose_xai":CHOOSE_XAI in js}
+    found={"sunder_label":SUNDER_LABEL in js,"choose_xai":CHOOSE_XAI in js}
     return {"passed":all(found.values()),**found}
 METHODS=["shap","lime","anchors","counterfactual","permutation","ale"]
 SHIPPED_CACHE_RAM_MIB=1024  # server.rs CACHE_RAM_MIB: llama-server --cache-ram as shipped (Task 7 ruling 3)
-CACHE_MISS_ENV={"NETSEC_LLM_DEVICE":"cpu","NETSEC_LLM_CACHE_RAM":"0"}  # host prompt cache off, so a miss is measured (Task 7 ruling 1)
+CACHE_MISS_ENV={"SUNDER_LLM_DEVICE":"cpu","SUNDER_LLM_CACHE_RAM":"0"}  # host prompt cache off, so a miss is measured (Task 7 ruling 1)
 
 
 def percentile(values,q):
@@ -464,11 +464,11 @@ def gpu_state():
 
 
 def labelled_ok(sentences):
-    """Every sentence is Model or NetSec template text, except the one fixed NetSec footer, which is labelled NetSec text and is last."""
-    netsec=[i for i,s in enumerate(sentences) if s.get("source")=="netsec"]
-    return bool(sentences) and all(s.get("source") in ("model","template") for i,s in enumerate(sentences) if i not in netsec) and (
-        not netsec or (netsec==[len(sentences)-1] and sentences[-1].get("text")==FOOTER)) and not any(
-        s.get("text")==FOOTER and s.get("source")!="netsec" for s in sentences)
+    """Every sentence is Model or Sunder template text, except the one fixed Sunder footer, which is labelled Sunder text and is last."""
+    sunder=[i for i,s in enumerate(sentences) if s.get("source")=="sunder"]
+    return bool(sentences) and all(s.get("source") in ("model","template") for i,s in enumerate(sentences) if i not in sunder) and (
+        not sunder or (sunder==[len(sentences)-1] and sentences[-1].get("text")==FOOTER)) and not any(
+        s.get("text")==FOOTER and s.get("source")!="sunder" for s in sentences)
 
 
 def chat_turn(runtime,context_id,body,timeout=150):
@@ -610,7 +610,7 @@ def verify_english_cpu(binary,evidence,matrix):
     with the shipped --cache-ram cap, then the cache-miss row in a second runtime with the host prompt cache off (Task 7 ruling 1)."""
     if llama_servers():
         evidence.check("CPU english matrix: no other llama-server is running",False,running=llama_servers());return
-    with NativeRuntime(ROOT,binary,evidence,"cpu-language",env={"NETSEC_LLM_DEVICE":"cpu"}) as runtime:
+    with NativeRuntime(ROOT,binary,evidence,"cpu-language",env={"SUNDER_LLM_DEVICE":"cpu"}) as runtime:
         environment=gpu_state()
         job=runtime.json("/api/v1/jobs",{"model_ids":["xgboost"],"sample_id":runtime.json("/api/v1/samples")["samples"][0]["id"]})
         job,_,_=runtime.wait_job(job["id"])
@@ -633,9 +633,9 @@ def verify_english_cpu(binary,evidence,matrix):
         environment=gpu_state();wait_language_verified(runtime)
         chosen=matrix_samples(runtime,runtime.json("/api/v1/samples")["samples"])
         measured,shared,log=cache_miss_turns(runtime,chosen)
-        row=cache_miss_row(measured,shared);row["sequence"]=log;row["environment"]=environment;row["cache_ram_mib"]=int(CACHE_MISS_ENV["NETSEC_LLM_CACHE_RAM"])
+        row=cache_miss_row(measured,shared);row["sequence"]=log;row["environment"]=environment;row["cache_ram_mib"]=int(CACHE_MISS_ENV["SUNDER_LLM_CACHE_RAM"])
         row["note"]=("Different-sample interleaved pairs, never pooled with the in-order rows; same-sample follow-ups are not cache misses. "
-                     "Measured in its own runtime with NETSEC_LLM_CACHE_RAM=0 (llama-server --cache-ram 0), so no host cache restores a context's prompt.")
+                     "Measured in its own runtime with SUNDER_LLM_CACHE_RAM=0 (llama-server --cache-ram 0), so no host cache restores a context's prompt.")
         matrix["cpu_cache_miss"]=row
         evidence.check("CPU cache-miss row: different-sample first token p95 <= 15 s (partial hits excluded)",row["passed"],status=row["status"],
             first_token_p95=row["first_token_p95"],kept_turns=row["kept_turns"],excluded_partial_hits=row["excluded_partial_hits"],
@@ -686,10 +686,10 @@ def rust_pins(source=ROOT):
     page caveat filter; read from source so this check cannot drift from what the runtime pins. The filter is the
     native app's `is_caveat` (crates/desktop/src/logic/live.rs), whose doc comment states it as the regular expression
     the removed React renderer used (liveView.ts until 0.7); a Rust test checks that the function matches like it."""
-    runtime=source/"rust/netsec/crates/runtime/src"
+    runtime=source/"rust/sunder/crates/runtime/src"
     pins=dict(re.findall(r'^(?:pub )?const (\w+): [^=\n]+= "?([^";\n]*)"?;',(runtime/"live/models.rs").read_text(encoding="utf-8"),re.M))
     pins["label"]=re.search(r'models::LIVE77_MODEL_ID => Ok\("([^"]+)"\)',(runtime/"live.rs").read_text(encoding="utf-8")).group(1)
-    desktop=(source/"rust/netsec/crates/desktop/src/logic/live.rs").read_text(encoding="utf-8")
+    desktop=(source/"rust/sunder/crates/desktop/src/logic/live.rs").read_text(encoding="utf-8")
     pins["caveat"]=re.search(r'^/// `/(.+)/i`\r?\npub fn is_caveat\(',desktop,re.M).group(1)
     return pins
 
@@ -701,7 +701,7 @@ def live77_bundle(root=ROOT,pins=None,source=ROOT):
     result={"bundle":(LIVE77/"bundle.json").as_posix(),"packet_capture_started":False,"model_executed":False,"test_arrays_opened":False,
             "caveat_filter":None,"failures":[],"error":None,"checks":{},
             "rust_loader_coverage":"the Rust load path (load_bundle guards, Booster::load_checkpoint, golden replay, exact TreeSHAP) is covered by "
-                                   "cargo test -p netsec-runtime live::models; it is not executed by this phase (live77 loads lazily on a captured window)"}
+                                   "cargo test -p sunder-runtime live::models; it is not executed by this phase (live77 loads lazily on a captured window)"}
     try:
         pins=pins or rust_pins(source);caveat=result["caveat_filter"]=re.compile(pins["caveat"],re.I)
         path=root/LIVE77/"bundle.json";raw=path.read_bytes();b=json.loads(raw)
@@ -781,7 +781,7 @@ def verify_browser(runtime,evidence):
         evidence.check("browser desktop/mobile have no horizontal overflow",not desktop_overflow and not mobile_overflow,
             desktop_overflow=desktop_overflow,mobile_overflow=mobile_overflow)
         # Native shell dispatches this real lifecycle event after backend EOF.
-        page.evaluate("window.dispatchEvent(new CustomEvent('netsec-runtime-failed',{detail:{reason:'Verification of owned backend exit'}}))")
+        page.evaluate("window.dispatchEvent(new CustomEvent('sunder-runtime-failed',{detail:{reason:'Verification of owned backend exit'}}))")
         evidence.check("themed backend-exit recovery is visible",page.locator("#connection-error").is_visible()
             and "restart" in page.locator("#connection-message").inner_text().lower())
         page.screenshot(path=str(evidence.folder/"browser_recovery_390.png"),full_page=True)
@@ -798,7 +798,7 @@ def main():
     if phases-set(PHASES):parser.error("Unknown verification phase")
     folder=args.output or ROOT/"artifacts/app_migration_20261024/native_verification"/datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     evidence=Evidence(folder)
-    private=evidence.folder/"bin/netsec-runtime.exe"
+    private=evidence.folder/"bin/sunder-runtime.exe"
     if phases-{"live77"}:  # the offline live77 phase never runs the executable, so it needs no private copy
         private.parent.mkdir(exist_ok=True);shutil.copy2(args.binary,private)
         evidence.check("private test executable matches actual release",digest(args.binary)==digest(private),source=str(args.binary),sha256=digest(private))
@@ -810,7 +810,7 @@ def main():
         else:
             environment=gpu_state()
             if not (environment.get("available") and environment["memory_free_mib"]>=GPU_FREE_MIB):
-                device="cpu";env={"NETSEC_LLM_DEVICE":"cpu"}
+                device="cpu";env={"SUNDER_LLM_DEVICE":"cpu"}
                 evidence.check("GPU english matrix measured (needs >= %d MiB free VRAM)"%GPU_FREE_MIB,False,environment=environment)
     try:
         if "live77" in phases:verify_live77(evidence)

@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
-use netsec_lime_spike::{explain, reference::ReferenceData, regression, Error, Result};
-use netsec_xgboost_spike::Booster;
+use sunder_lime_spike::{explain, reference::ReferenceData, regression, Error, Result};
+use sunder_xgboost_spike::Booster;
 use serde::Deserialize;
 use std::io::Read;
 use std::path::Path;
@@ -63,7 +63,7 @@ fn run() -> Result<()> {
             .read_to_end(&mut bytes)?,
         _ => {
             return Err(Error::Invalid(
-                "Usage: netsec-lime-spike [--request request.json] (otherwise JSON from stdin)"
+                "Usage: sunder-lime-spike [--request request.json] (otherwise JSON from stdin)"
                     .into(),
             ))
         }

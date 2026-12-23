@@ -1,4 +1,4 @@
-"""Stage a self-contained native NetSec runtime; never copy Python or research data.
+"""Stage a self-contained native Sunder runtime; never copy Python or research data.
 
 Run after the Rust release build. The manifest records every packaged byte, while
 startup verifies shared resources and model loading verifies each selected model.
@@ -54,7 +54,7 @@ def llama_files():
             yield ROOT / folder / name, folder / name
 
 
-EXECUTABLE = (ROOT / "rust/netsec/target/release/NetSec.exe", Path("bin/NetSec.exe"))
+EXECUTABLE = (ROOT / "rust/sunder/target/release/Sunder.exe", Path("bin/Sunder.exe"))
 
 
 def selected_files():
@@ -91,11 +91,11 @@ def selected_files():
         # Both llama-server builds need the CRT on a clean machine; closure() pins these beside each server too.
         yield redist / name, NATIVE / name
         yield redist / name, CUDA / name
-        # NetSec.exe has its own loader search directory. A DLL nested
+        # Sunder.exe has its own loader search directory. A DLL nested
         # beside llama.cpp does not satisfy the Rust executable's direct imports.
         yield redist / name, Path("bin") / name
-    # Inter is embedded in NetSec.exe (crates/desktop/assets/fonts); its OFL licence ships beside the app.
-    yield ROOT / "rust/netsec/crates/desktop/assets/fonts/Inter-OFL.txt", Path("licenses/Inter-OFL.txt")
+    # Inter is embedded in Sunder.exe (crates/desktop/assets/fonts); its OFL licence ships beside the app.
+    yield ROOT / "rust/sunder/crates/desktop/assets/fonts/Inter-OFL.txt", Path("licenses/Inter-OFL.txt")
     # The live 77-class model (owner, 3 Nov 2026). The retired xgboost_partial and packet_live bundles stay on disk,
     # unused and unsealed; golden_live77.json is a test fixture and is not shipped.
     bundle = Path("artifacts/application/live_models_v1/live77_xgboost") / "bundle.json"
@@ -139,7 +139,7 @@ def main():
     if args.seal_only:
         # Development executable occupies the build output, not packaged bin/.
         # The development executable is rebuilt constantly and is the process doing the checking, so the
-        # development seal covers the runtime resources only; the packaged seal also covers bin/NetSec.exe.
+        # development seal covers the runtime resources only; the packaged seal also covers bin/Sunder.exe.
         paths = [source.relative_to(ROOT) for source, _ in selected
                  if source.is_relative_to(ROOT) and source != EXECUTABLE[0]]
         manifest = seal(ROOT, paths)

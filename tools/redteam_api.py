@@ -1,4 +1,4 @@
-"""The NetSec runtime's loopback HTTP API, as the live red-team runner (tools/redteam_chat.py) uses it.
+"""The Sunder runtime's loopback HTTP API, as the live red-team runner (tools/redteam_chat.py) uses it.
 
 Every request path and body field the runner sends is in this one module, so a change to transport.rs/chat.rs request
 fields (for example during the XAI-to-English redesign) is adjusted here only. Stdlib only; loopback only.

@@ -1,7 +1,7 @@
 """Copy an explicit, reviewed allowlist of workspace paths into the source-delivery checkout.
 
 The project root is a research workspace, not a Git repository. Source is delivered through the separate
-checkout ``artifacts/github_delivery/NetSec``; the workspace must never be synced into it wholesale. This tool
+checkout ``artifacts/github_delivery/Sunder``; the workspace must never be synced into it wholesale. This tool
 copies only the paths listed in ``tools/delivery_paths.txt`` (or ``--allowlist``) and refuses anything else.
 
 Rules (any violation stops the run before a single byte is written):
@@ -25,7 +25,7 @@ Nothing is staged, committed or pushed. Usage::
 
     .venv\\Scripts\\python.exe tools/sync_delivery.py --dry-run
     .venv\\Scripts\\python.exe tools/sync_delivery.py
-    .venv\\Scripts\\python.exe tools/sync_delivery.py rust/netsec/crates/desktop/src/app.rs
+    .venv\\Scripts\\python.exe tools/sync_delivery.py rust/sunder/crates/desktop/src/app.rs
 """
 from __future__ import annotations
 
@@ -282,11 +282,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verbose", action="store_true", help="Also list unchanged files")
     parser.add_argument("--root", type=Path, default=ROOT, help="Workspace root (default: this project)")
     parser.add_argument("--destination", type=Path, default=None,
-                        help="Delivery checkout (default: <root>/artifacts/github_delivery/NetSec)")
+                        help="Delivery checkout (default: <root>/artifacts/github_delivery/Sunder)")
     parser.add_argument("--allowlist", type=Path, default=None, help="Allowlist file (default: <root>/tools/delivery_paths.txt)")
     args = parser.parse_args(argv)
     root = args.root
-    destination = args.destination or root / "artifacts/github_delivery/NetSec"
+    destination = args.destination or root / "artifacts/github_delivery/Sunder"
     allowlist = args.allowlist or root / DEFAULT_ALLOWLIST
     try:
         return run(root, destination, allowlist, args.paths, args.dry_run, args.verbose)

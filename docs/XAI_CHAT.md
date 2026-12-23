@@ -1,4 +1,4 @@
-# NetSec XAI chat
+# Sunder XAI chat
 
 The local assistant has one job (owner redesign, 3 November 2026): translate the
 currently selected XAI result into plain English. It does not judge whether the
@@ -14,7 +14,7 @@ Without a selected XAI result the explainer does not start: the buttons are
 disabled, the chat shows "Choose an XAI method and generate its explanation
 first..." and the server refuses any turn before a model call.
 
-Each method has its own fixed NetSec preset (the owner's binding text in
+Each method has its own fixed Sunder preset (the owner's binding text in
 `artifacts/explainer_20261103/PRESETS.md`, copied byte for byte into the Rust
 test data). The preset tells the model what the method computes, how to read its
 values and what it must not be read as. It is for the model only and is never
@@ -25,8 +25,8 @@ most four sentences, naming features, values and directions exactly as recorded;
 for anchors the recorded rule condition, precision and coverage; for a
 counterfactual the recorded from -> to changes and the class the model would then
 give). A part whose model text fails verification is replaced by that part's
-NetSec template. Every answer except the refusal ends with one fixed footer,
-labelled NetSec text, never Model or Template: "XAI shows how the model reached
+Sunder template. Every answer except the refusal ends with one fixed footer,
+labelled Sunder text, never Model or Template: "XAI shows how the model reached
 its answer, not whether it is correct." It replaces the earlier per-sentence
 caveats. **Explain it more simply**, **Summarize** and **More detail** and free-text
 questions about this result follow the same preset. Clear chat cancels
@@ -154,7 +154,7 @@ Each turn works like this:
    faithful anaphoric clauses such as "but these were minor" on real text and was not
    kept). A passing sentence is shown
    with a **Model** badge. The first failing sentence is never shown: generation
-   stops and NetSec template sentences for that question kind fill the rest,
+   stops and Sunder template sentences for that question kind fill the rest,
    labelled **Template (model output failed verification)**. A deadline or server
    error gives **Template (model unavailable)**. There is no retry.
 4. First token must arrive within 15 s of the request; the whole answer is capped
